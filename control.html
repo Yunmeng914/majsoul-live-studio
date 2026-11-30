@@ -1,0 +1,2172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雀魂赛事直播导播台</title>
+<style>
+:root{
+  --bg:#090e1a;
+  --bg2:#0f172a;
+  --panel:#131c31;
+  --panel2:#19253f;
+  --card:#162038;
+  --card-hover:#1c2946;
+  --line:rgba(148,163,184,.16);
+  --line-hi:rgba(56,189,248,.42);
+  --text:#f1f5f9;
+  --sub:#94a3b8;
+  --muted:#64748b;
+  --sky:#38bdf8;
+  --sky-bg:rgba(56,189,248,.14);
+  --ok:#10b981;
+  --ok-bg:rgba(16,185,129,.14);
+  --warn:#f59e0b;
+  --warn-bg:rgba(245,158,11,.14);
+  --err:#f43f5e;
+  --err-bg:rgba(244,63,94,.16);
+  --gold:#fbbf24;
+  --gold-bg:rgba(251,191,36,.16);
+  --radius:12px;
+  --shadow:0 12px 32px rgba(2,6,23,.48);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh;background:radial-gradient(1200px 600px at 18% -10%,rgba(56,189,248,.11),transparent 65%),radial-gradient(900px 500px at 90% 0%,rgba(99,102,241,.09),transparent 60%),var(--bg);color:var(--text);font:13.5px/1.45 "Microsoft YaHei","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:6px 12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s,transform .08s,opacity .15s;white-space:nowrap}
+button:hover{background:#223254;border-color:rgba(148,163,184,.35)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.primary{background:linear-gradient(180deg,#0ea5e9,#0284c7);border-color:rgba(125,211,252,.45);color:#fff;font-weight:600}
+button.primary:hover{background:linear-gradient(180deg,#38bdf8,#0ea5e9)}
+button.ok{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.45);color:#6ee7b7}
+button.ok:hover{background:rgba(16,185,129,.28)}
+button.warn{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:#fcd34d}
+button.warn:hover{background:rgba(245,158,11,.26)}
+button.danger{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.42);color:#fda4af}
+button.danger:hover{background:rgba(244,63,94,.26)}
+button.ghost{background:transparent;border-color:transparent;color:var(--sub);padding:5px 8px}
+button.ghost:hover{background:rgba(148,163,184,.1);color:var(--text)}
+button.sm{padding:4px 9px;font-size:12.5px;border-radius:7px}
+button.xs{padding:2px 7px;font-size:11.5px;border-radius:6px}
+input[type=text],input[type=number]{background:#0c1324;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--sky);box-shadow:0 0 0 2px rgba(56,189,248,.18)}
+input:disabled{opacity:.52;cursor:not-allowed;background:#0a101d}
+.svg-ic{width:15px;height:15px;flex-shrink:0;display:inline-block}
+
+/* Top Broadcast Header */
+.topbar{position:sticky;top:0;z-index:40;height:58px;padding:0 18px;background:rgba(9,14,26,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tb-left,.tb-center,.tb-right{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15.5px;letter-spacing:.3px;white-space:nowrap}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#2563eb);display:grid;place-items:center;box-shadow:0 4px 12px rgba(14,165,233,.35)}
+.signal-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;cursor:pointer;transition:border-color .15s,background .15s;max-width:340px}
+.signal-pill:hover{border-color:var(--line-hi);background:var(--panel2)}
+.signal-pill .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.signal-pill.ok{border-color:rgba(16,185,129,.42);background:var(--ok-bg);color:#a7f3d0}
+.signal-pill.ok .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.26);animation:pulse 1.8s infinite}
+.signal-pill.warn{border-color:rgba(245,158,11,.42);background:var(--warn-bg);color:#fde68a}
+.signal-pill.warn .dot{background:var(--warn)}
+.signal-pill.error{border-color:rgba(244,63,94,.52);background:var(--err-bg);color:#fecdd3}
+.signal-pill.error .dot{background:var(--err);box-shadow:0 0 0 3px rgba(244,63,94,.28)}
+.signal-pill .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(16,185,129,.25)}50%{box-shadow:0 0 0 5px rgba(16,185,129,.05)}}
+
+.seg{display:inline-flex;background:#0c1324;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--sub);padding:4px 11px;border-radius:6px;font-size:12.5px}
+.seg button:hover{color:var(--text);background:rgba(148,163,184,.08)}
+.seg button.active{background:var(--sky);color:#061224;font-weight:700}
+
+.hud-strip{display:flex;align-items:center;gap:6px}
+.hud-chip{padding:4px 10px;border-radius:7px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;color:#dbeafe;white-space:nowrap}
+.hud-chip.round{color:#fde68a;border-color:rgba(251,191,36,.32);background:rgba(251,191,36,.1);font-weight:600}
+
+/* Conditional Alert Banner (Top, Never Buried) */
+.alert-bar{display:none;margin:12px 18px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--line);align-items:center;justify-content:space-between;gap:12px}
+.alert-bar.show{display:flex}
+.alert-bar.error{background:linear-gradient(90deg,rgba(244,63,94,.18),rgba(244,63,94,.08));border-color:rgba(244,63,94,.5);color:#ffe4e6}
+.alert-bar.warn{background:linear-gradient(90deg,rgba(245,158,11,.15),rgba(245,158,11,.06));border-color:rgba(245,158,11,.42);color:#fef3c7}
+.alert-left{display:flex;align-items:center;gap:10px;min-width:0}
+.alert-title{font-weight:700;font-size:13.5px}
+.alert-sub{font-size:12.5px;opacity:.9}
+.alert-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+/* Main 2-Column Studio Deck */
+.studio{max-width:1680px;margin:0 auto;padding:14px 18px 20px;display:grid;grid-template-columns:minmax(560px,1.28fr) minmax(440px,1fr);gap:16px;align-items:start}
+@media(max-width:1120px){.studio{grid-template-columns:1fr}.tb-center{display:none}}
+
+.panel{background:linear-gradient(180deg,rgba(25,37,63,.78),rgba(19,28,49,.92));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel-title{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px;color:#e2e8f0}
+
+/* Left Monitor */
+.monitor-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#050914;overflow:hidden}
+.monitor-wrap iframe,.monitor-wrap img{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.monitor-wrap img{object-fit:contain;background:#050914}
+.monitor-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--sub);font-size:14px;background:radial-gradient(ellipse at center,#111d36,#050914 75%)}
+.monitor-hud{position:absolute;left:10px;bottom:10px;z-index:5;display:flex;align-items:center;gap:6px;pointer-events:none}
+.m-badge{padding:3px 9px;border-radius:6px;background:rgba(9,14,26,.82);border:1px solid rgba(148,163,184,.28);color:#e2e8f0;font-size:11.5px;backdrop-filter:blur(6px)}
+.m-badge.live{border-color:rgba(16,185,129,.5);color:#6ee7b7}
+
+/* Bottom KPI Strip */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:rgba(9,14,26,.45)}
+@media(max-width:720px){.kpi-strip{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:10px 13px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.kpi:last-child{border-right:0}
+.kpi-lbl{font-size:11.5px;color:var(--sub);display:flex;align-items:center;justify-content:space-between;gap:4px}
+.kpi-val{font-size:15px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-val.ok{color:#34d399}.kpi-val.warn{color:#fbbf24}.kpi-val.err{color:#fb7185}
+
+/* Right Column: 4 Interactive Player Cards */
+.cards-toolbar{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tb-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.save-state{font-size:12px;color:var(--sub);display:inline-flex;align-items:center;gap:5px}
+.save-state.saved{color:#6ee7b7}
+.save-state.saving{color:#7dd3fc}
+
+.player-list{padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.pcard{position:relative;display:grid;grid-template-columns:68px minmax(150px,1fr) 172px;gap:12px;align-items:center;padding:11px 12px;border-radius:11px;background:var(--card);border:1px solid var(--line);transition:border-color .15s,background .15s}
+.pcard:hover{background:var(--card-hover);border-color:rgba(148,163,184,.28)}
+.pcard.advancing{border-color:rgba(251,191,36,.36);box-shadow:inset 3px 0 0 var(--gold)}
+.pcard.dealer{box-shadow:inset 3px 0 0 #ef4444}
+.pcard.advancing.dealer{box-shadow:inset 3px 0 0 var(--gold)}
+
+/* Avatar Stack */
+.av-col{display:flex;flex-direction:column;align-items:center;gap:5px}
+.av-wrap{position:relative;width:56px;height:56px;cursor:pointer}
+.av-img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(56,189,248,.45);background:#0c1324;display:block}
+.av-hover{position:absolute;inset:0;border-radius:50%;background:rgba(9,14,26,.68);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.av-wrap:hover .av-hover{opacity:1}
+.av-wind{position:absolute;left:-4px;top:-4px;width:22px;height:22px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;background:#1e3a5f;border:1.5px solid #93c5fd;color:#e0f2fe}
+.av-wind.dealer{background:#dc2626;border-color:#fecaca;color:#fff;box-shadow:0 0 10px rgba(220,38,38,.5)}
+.av-rank{position:absolute;right:-5px;bottom:-3px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;background:#0f172a;border:1px solid rgba(148,163,184,.4);color:#cbd5e1;display:none}
+.av-rank.top{background:#b45309;border-color:#fde68a;color:#fffbeb}
+.av-ctrl{display:flex;align-items:center;gap:3px}
+.chip-btn{padding:1px 6px;border-radius:5px;font-size:10.5px;border:1px solid var(--line);background:#0c1324;color:var(--sub);line-height:1.4}
+.chip-btn.on{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.45);color:#7dd3fc}
+.chip-btn:hover{color:var(--text)}
+
+/* Middle Identity & Smart Seat */
+.id-col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.name-row{display:flex;align-items:center;gap:5px;min-width:0}
+.name-inp{flex:1;min-width:0;padding:5px 9px !important;font-size:13.5px;font-weight:600}
+.ocr-hint{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:15px}
+.ocr-hint b{color:#7dd3fc;font-weight:500}
+.seat-row{display:flex;align-items:center;gap:4px}
+.seat-seg{display:inline-flex;background:#0c1324;border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
+.seat-seg button{border:0;background:transparent;color:var(--sub);padding:3px 9px;font-size:12px;border-radius:5px}
+.seat-seg button:hover{color:var(--text);background:rgba(148,163,184,.1)}
+.seat-seg button.active{background:#1d4ed8;color:#fff;font-weight:700}
+.adv-tag{margin-left:auto;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:var(--gold-bg);color:var(--gold);border:1px solid rgba(251,191,36,.35);display:none}
+.pcard.advancing .adv-tag{display:inline-flex}
+
+/* Right Score & Settlement */
+.score-col{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.score-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.score-val{font-size:23px;font-weight:800;letter-spacing:.2px;color:#fff;line-height:1.1}
+.score-val.empty{color:var(--muted);font-weight:600}
+.pt-live{font-size:14px;font-weight:700}
+.pt-pos{color:#34d399}.pt-neg{color:#fb7185}.pt-zero{color:#cbd5e1}.pt-adv{color:#fde047}
+.pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.h1-box{display:flex;flex-direction:column;gap:2px}
+.h1-lbl{font-size:10.5px;color:var(--sub);display:flex;align-items:center;gap:3px}
+.h1-inp{width:100%;padding:4px 7px !important;font-size:13px;font-weight:600;text-align:right}
+.tot-box{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:3px 8px;border-radius:7px;background:rgba(9,14,26,.55);border:1px solid var(--line)}
+.tot-lbl{font-size:10.5px;color:var(--sub)}
+.tot-val{font-size:16px;font-weight:800;line-height:1.2}
+
+/* Slide-Over Drawers & Modal */
+.backdrop{position:fixed;inset:0;z-index:70;background:rgba(2,6,23,.32);opacity:0;pointer-events:none;transition:opacity .18s}
+.backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:80;width:min(460px,94vw);background:var(--bg2);border-left:1px solid var(--line);box-shadow:-16px 0 40px rgba(2,6,23,.65);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.drawer-head h2{margin:0;font-size:15.5px;font-weight:700}
+.drawer-body{flex:1;overflow-y:auto;padding:16px 18px 28px;display:flex;flex-direction:column;gap:14px}
+.drawer-body>*{flex-shrink:0}
+.sec{display:flex;flex-direction:column;gap:9px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0;padding-bottom:0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec-title{font-size:12.5px;font-weight:700;color:#cbd5e1;letter-spacing:.3px;text-transform:uppercase}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--sub)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.row2>*,.row3>*,.row4>*{min-width:0}
+.row2 input,.row3 input,.row4 input{width:100%;min-width:0;padding:5px 7px}
+.inline-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.path-tag{font-family:Consolas,monospace;font-size:10.5px;color:var(--muted);background:rgba(9,14,26,.55);padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.preset-list{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.preset-chip{padding:3px 9px;border-radius:7px;font-size:12px;background:#0c1324;border:1px solid var(--line);color:var(--sub)}
+.preset-chip:hover{color:var(--text);border-color:rgba(148,163,184,.4)}
+.preset-chip.active{background:var(--sky-bg);border-color:var(--sky);color:#e0f2fe;font-weight:700}
+
+/* Window Cards in Capture Drawer */
+.win-list{display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto}
+.win-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:9px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;transition:border-color .15s,background .15s}
+.win-card:hover{background:var(--card-hover);border-color:rgba(56,189,248,.45)}
+.win-card.active{border-color:var(--ok);background:rgba(16,185,129,.1)}
+.win-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.win-title{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-meta{font-size:11.5px;color:var(--sub)}
+.win-tag{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;flex-shrink:0}
+.win-tag.rec{background:var(--sky-bg);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+.win-tag.cur{background:var(--ok-bg);color:#6ee7b7;border:1px solid rgba(16,185,129,.42)}
+
+.scene-grid{display:flex;flex-direction:column;gap:6px}
+.scene-btn{justify-content:space-between;width:100%;padding:8px 11px;font-size:12.5px;background:var(--card)}
+.scene-btn.active{border-color:var(--sky);background:var(--sky-bg);color:#e0f2fe}
+
+.asset-card{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.asset-thumb{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#090e1a;border:1px solid var(--line);flex-shrink:0}
+.asset-thumb.rect{width:88px;height:50px;border-radius:6px}
+.asset-info{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.asset-name{font-size:13px;font-weight:600}
+
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.switch-row input{accent-color:var(--sky);width:16px;height:16px;cursor:pointer}
+.layer-card{border-radius:10px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.layer-head{padding:9px 12px;background:rgba(15,23,42,.55);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.layer-title{font-size:13px;font-weight:700;color:#e2e8f0;display:flex;align-items:center;gap:7px}
+.layer-badge{padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:600;background:rgba(56,189,248,.14);color:#7dd3fc}
+.layer-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);cursor:pointer}
+.layer-toggle input{accent-color:var(--ok);width:15px;height:15px;cursor:pointer}
+.layer-body{padding:11px 12px;display:flex;flex-direction:column;gap:9px}
+.range-row{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--sub)}
+.range-row input[type=range]{flex:1;accent-color:var(--sky);cursor:pointer}
+.comm-card{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.comm-av-btn{position:relative;width:42px;height:42px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(56,189,248,.45);background:linear-gradient(135deg,#0ea5e9,#1d4ed8);display:grid;place-items:center;cursor:pointer;flex-shrink:0;color:#fff;font-weight:700;font-size:15px}
+.comm-av-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.comm-av-btn span.ov{position:absolute;inset:0;background:rgba(9,14,26,.7);font-size:10px;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.comm-av-btn:hover span.ov{opacity:1}
+.comm-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.comm-fields-top{display:flex;gap:6px}
+.comm-fields-top input{padding:4px 8px !important;font-size:12.5px}
+.hint-note{font-size:11.5px;color:var(--muted);line-height:1.45}
+.phase-bar{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.phase-bar.h1{background:linear-gradient(90deg,rgba(14,165,233,.14),rgba(14,165,233,.04))}
+.phase-bar.h2{background:linear-gradient(90deg,rgba(245,158,11,.16),rgba(245,158,11,.04))}
+.phase-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.phase-title{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700}
+.phase-tag{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.phase-bar.h1 .phase-tag{background:rgba(56,189,248,.22);color:#7dd3fc;border:1px solid rgba(56,189,248,.45)}
+.phase-bar.h2 .phase-tag{background:rgba(251,191,36,.22);color:#fde68a;border:1px solid rgba(251,191,36,.45)}
+.phase-lock{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.phase-lock.locked{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.42)}
+.phase-lock.open{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.45)}
+.phase-desc{font-size:12px;color:var(--sub);line-height:1.45}
+.phase-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.player-list.mode-h1 .pt-grid{display:none}
+.h1-mode-note{display:none;font-size:11.5px;color:var(--sub);justify-content:space-between;align-items:center;padding:3px 8px;border-radius:7px;background:rgba(9,14,26,.45);border:1px solid var(--line)}
+.player-list.mode-h1 .h1-mode-note{display:flex}
+.h1-edit-row{display:grid;grid-template-columns:130px 1fr 94px 86px;gap:8px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.h1-edit-row.pt-mode{grid-template-columns:140px 1fr 90px}
+.h1-edit-who{display:flex;align-items:center;gap:8px;min-width:0}
+.h1-edit-who img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.h1-edit-who span{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.east-radio{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);cursor:pointer;white-space:nowrap}
+.east-radio input{accent-color:#ef4444;cursor:pointer}
+.h1-calc-out{text-align:right;font-weight:700;font-size:13.5px}
+
+/* Modal (OBS Setup) */
+.modal{position:fixed;left:50%;top:50%;z-index:90;transform:translate(-50%,-48%) scale(.96);width:min(560px,92vw);background:var(--bg2);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+.modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.step-box{padding:11px 13px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.step-num{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;color:#e0f2fe}
+.step-num i{width:20px;height:20px;border-radius:50%;background:var(--sky);color:#061224;font-style:normal;font-size:12px;display:grid;place-items:center}
+.url-copy{display:flex;align-items:center;gap:8px;background:#090e1a;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.url-copy code{flex:1;font-family:Consolas,monospace;font-size:13px;color:#7dd3fc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Toast */
+.toast-wrap{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:9px 14px;border-radius:9px;background:#1e293b;border:1px solid rgba(148,163,184,.3);color:#f8fafc;font-size:13px;font-weight:500;box-shadow:0 10px 24px rgba(2,6,23,.55);animation:toastIn .18s ease}
+.toast.ok{border-color:rgba(16,185,129,.55);background:#064e3b;color:#d1fae5}
+.toast.err{border-color:rgba(244,63,94,.6);background:#881337;color:#ffe4e6}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-left">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M8 21h8M12 18v3"/><circle cx="9" cy="11" r="1.5" fill="#fff"/><path d="M13 11h4"/></svg>
+      </div>
+      <span>雀魂直播导播台</span>
+    </div>
+    <button class="signal-pill warn" id="signal-pill" onclick="openDrawer('capture')" title="点击切换采集源">
+      <span class="dot"></span>
+      <span class="txt num" id="signal-txt">连接采集服务中...</span>
+    </button>
+  </div>
+
+  <div class="tb-center">
+    <div class="seg" role="group" aria-label="半庄切换">
+      <button id="btn-h1" onclick="setHanchan(1)">第1半庄</button>
+      <button id="btn-h2" onclick="setHanchan(2)">第2半庄</button>
+    </div>
+    <div class="hud-strip num" id="hud-strip">
+      <span class="hud-chip round">等待对局</span>
+    </div>
+  </div>
+
+  <div class="tb-right">
+    <button class="primary sm" id="btn-copy-live" onclick="copyUrl('/live',this)">
+      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      复制直播姬网址
+    </button>
+    <button class="sm" onclick="window.open('/preview','_blank')">全屏预览</button>
+    <button class="sm" onclick="openDrawer('capture')">采集源</button>
+    <button class="sm" id="btn-drawer-comm" onclick="openDrawer('commentators')">解说席</button>
+    <button class="sm" onclick="openDrawer('branding')">图层与素材</button>
+    <button class="sm" onclick="openModal('obs')">直播姬接入</button>
+  </div>
+</header>
+
+<div class="alert-bar" id="alert-bar">
+  <div class="alert-left">
+    <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <div>
+      <div class="alert-title" id="alert-title"></div>
+      <div class="alert-sub" id="alert-sub"></div>
+    </div>
+  </div>
+  <div class="alert-actions">
+    <button class="sm" onclick="bindAutoMajsoul()">自动连 Steam 雀魂</button>
+    <button class="sm primary" onclick="openDrawer('capture')">切换采集源</button>
+  </div>
+</div>
+
+<main class="studio">
+  <!-- LEFT: LIVE BROADCAST MONITOR + TELEMETRY -->
+  <section class="panel">
+    <div class="panel-head">
+      <div class="seg">
+        <button id="view-live" class="active" onclick="setMonitorView('live')">直播合成画面</button>
+        <button id="view-raw" onclick="setMonitorView('raw')">Steam 原始采集</button>
+      </div>
+      <div class="tb-group">
+        <button class="sm" onclick="rescanNames()">重抓 ID / 头像</button>
+        <button class="sm" onclick="exportToFolder('report')">导出战报 CSV</button>
+        <button class="sm danger" onclick="resetMatch()">新开一场</button>
+      </div>
+    </div>
+
+    <div class="monitor-wrap">
+      <iframe id="mon-iframe" src="/preview" title="直播合成画面"></iframe>
+      <img id="mon-raw" alt="原始采集画面" style="display:none">
+      <div class="monitor-empty" id="mon-empty" style="display:none">
+        <div>尚未收到窗口画面</div>
+        <button class="sm primary" onclick="openDrawer('capture')">选择 Steam 雀魂窗口</button>
+      </div>
+      <div class="monitor-hud" id="mon-hud" style="display:none">
+        <span class="m-badge live num" id="mon-badge-src">实时采集</span>
+        <span class="m-badge num" id="mon-badge-res" style="display:none"></span>
+      </div>
+    </div>
+
+    <div class="kpi-strip num">
+      <div class="kpi">
+        <div class="kpi-lbl"><span>点棒检算</span><span id="kpi-sticks"></span></div>
+        <div class="kpi-val" id="kpi-sum">—</div>
+        <div class="kpi-sub" id="kpi-sum-sub">等待四家点数</div>
+      </div>
+      <div class="kpi" style="cursor:pointer" onclick="openDrawer('branding')" title="点击调整精算规则">
+        <div class="kpi-lbl"><span>精算口径</span><span>东1起家</span></div>
+        <div class="kpi-val" id="kpi-east1">—</div>
+        <div class="kpi-sub" id="kpi-rule-sub">25000 · +15/+5/-5/-15</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl"><span>半1合计检算</span><span id="kpi-lock-tag">未锁</span></div>
+        <div class="kpi-val" id="kpi-h1-sum">—</div>
+        <div class="kpi-sub" id="kpi-h1-sub">未录入半1精算</div>
+      </div>
+      <div class="kpi" style="cursor:pointer" onclick="openDrawer('capture')" title="点击查看采集源">
+        <div class="kpi-lbl"><span>采集心跳</span><span id="kpi-latency">—</span></div>
+        <div class="kpi-val" id="kpi-clock">--:--:--</div>
+        <div class="kpi-sub" id="kpi-source">等待采集</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: 4 INTERACTIVE PLAYER CARDS -->
+  <section class="panel">
+    <div class="phase-bar h1" id="phase-bar">
+      <div class="phase-top">
+        <div class="phase-title">
+          <span class="phase-tag" id="phase-tag">第 1 半庄</span>
+          <span class="phase-lock locked" id="phase-lock" style="display:none">🔒 半1已锁定</span>
+        </div>
+        <div class="save-state" id="save-state">自动保存就绪</div>
+      </div>
+      <div class="phase-desc" id="phase-desc">直播画面仅显示本局实时点数与精算；打完第 1 半庄后点击「结算半1并进半2」自动带入并锁定。</div>
+      <div class="phase-actions">
+        <button class="sm" onclick="matchSeats()">按 ID 对座</button>
+        <button class="sm ok" id="btn-finish-h1" onclick="fillH1FromLive()">结算半1并进半2</button>
+        <button class="sm" id="btn-edit-h1" onclick="openH1Modal()">手动录入半1</button>
+        <button class="sm" id="btn-lock-h1" onclick="toggleLockH1()" style="display:none">🔒 锁定半1</button>
+        <button class="sm ghost" id="btn-back-h1" onclick="setHanchan(1)" style="display:none">切回半1</button>
+      </div>
+    </div>
+
+    <div class="player-list mode-h1" id="player-list"></div>
+  </section>
+</main>
+
+<!-- BACKDROP -->
+<div class="backdrop" id="backdrop" onclick="closeOverlays()"></div>
+
+<!-- DRAWER: CAPTURE SOURCE -->
+<aside class="drawer" id="drawer-capture">
+  <div class="drawer-head">
+    <h2>采集源与测试场景</h2>
+    <button class="ghost sm" onclick="closeOverlays()">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-title">采集模式</span>
+        <div class="seg">
+          <button id="cap-mode-win" onclick="setCaptureMode('window')">实时窗口</button>
+          <button id="cap-mode-test" onclick="setCaptureMode('test')">本地图片测试</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-title">可用桌面窗口（点击即绑定）</span>
+        <div class="inline-row">
+          <button class="xs ok" onclick="bindAutoMajsoul()">自动匹配雀魂</button>
+          <button class="xs" onclick="loadWindows(true)">刷新</button>
+        </div>
+      </div>
+      <div class="win-list" id="win-list">
+        <div style="color:var(--sub);font-size:12.5px">正在扫描窗口...</div>
+      </div>
+      <div class="field" style="margin-top:4px">
+        <label>标题关键词自动匹配（无需手动选窗口时使用）</label>
+        <div class="inline-row">
+          <input type="text" id="cap-keyword" style="flex:1" placeholder="雀魂">
+          <button class="sm primary" onclick="applyKeyword()">应用</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-title">本地实景截图测试（test/）</span>
+        <div class="inline-row">
+          <button class="xs primary" onclick="pickUpload('/api/test-upload','image/*')">上传截图</button>
+          <button class="xs" onclick="loadTestScenes()">刷新</button>
+        </div>
+      </div>
+      <div class="scene-grid" id="scene-grid">
+        <div style="color:var(--sub);font-size:12.5px">加载中...</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- DRAWER: COMMENTATORS -->
+<aside class="drawer" id="drawer-commentators">
+  <div class="drawer-head">
+    <h2>解说席展示管理</h2>
+    <button class="ghost sm" onclick="closeOverlays()">✕</button>
+  </div>
+  <div class="drawer-body">
+    <label class="switch-row">
+      <span style="font-weight:600">开启直播画面解说栏</span>
+      <input type="checkbox" id="cm-enabled" onchange="saveCommentators()">
+    </label>
+
+    <div class="sec">
+      <span class="sec-title">位置与呈现方式</span>
+      <div class="field">
+        <label>展示位置（自动避让底栏角标，互不遮挡）</label>
+        <div class="seg" style="width:100%">
+          <button style="flex:1" id="cm-pos-br" onclick="setCommPos('bottom-right')">右下角（推荐）</button>
+          <button style="flex:1" id="cm-pos-bl" onclick="setCommPos('bottom-left')">左下角</button>
+          <button style="flex:1" id="cm-pos-bc" onclick="setCommPos('bottom-center')">底栏居中</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>显示样式</label>
+        <div class="seg" style="width:100%">
+          <button style="flex:1" id="cm-mode-av" onclick="setCommMode('avatar_name')">小圆头像 + 昵称</button>
+          <button style="flex:1" id="cm-mode-nm" onclick="setCommMode('name_only')">仅显示昵称（极简）</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>前缀标签</label>
+        <input type="text" id="cm-label" maxlength="12" placeholder="解说" oninput="scheduleCommSave()" onchange="saveCommentators()" onkeydown="if(event.key==='Enter')saveCommentators()">
+      </div>
+      <div class="hint-note">建议 1～3 人，保持 32px 轻量小头像以区分左侧 96px 选手主视觉；未上传头像的解说会自动显示首字圆标，随时可一键切回「仅显示昵称」。</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-title">解说成员（点击头像上传）</span>
+        <span class="path-tag">素材/05_解说头像</span>
+        <button class="xs primary" id="cm-add-btn" onclick="addCommentator()">+ 添加解说</button>
+      </div>
+      <div id="cm-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- DRAWER: INDEPENDENT LAYERS, ASSETS & RULES -->
+<aside class="drawer" id="drawer-branding">
+  <div class="drawer-head">
+    <h2>独立图层、文案与规则</h2>
+    <button class="ghost sm" onclick="closeOverlays()">✕</button>
+  </div>
+  <div class="drawer-body">
+
+    <!-- LAYER 1: BACKGROUND -->
+    <div class="layer-card">
+      <div class="layer-head">
+        <span class="layer-title"><span class="layer-badge">层 1</span>背景底图 <span class="path-tag">素材/01_背景底图</span></span>
+        <label class="layer-toggle"><span>显示</span><input type="checkbox" id="b-show-frame" onchange="saveBranding()"></label>
+      </div>
+      <div class="layer-body">
+        <div class="asset-card" style="padding:8px">
+          <img class="asset-thumb rect" id="prev-frame" src="/asset/frame" alt="背景图">
+          <div class="asset-info">
+            <div class="asset-name">1920×1080 背景图</div>
+            <div class="inline-row">
+              <button class="xs primary" onclick="uploadBackground()">上传背景</button>
+              <button class="xs" onclick="location.href='/asset/frame?download=1'">下载</button>
+              <button class="xs" onclick="resetAsset('/api/asset/frame/reset','背景底图')">恢复四象</button>
+            </div>
+          </div>
+        </div>
+        <label class="switch-row" style="padding:6px 9px;font-size:12px">
+          <span>上传时自动挖空中间 1600×900 牌桌窗口</span>
+          <input type="checkbox" id="b-auto-cutout" checked>
+        </label>
+        <div class="range-row">
+          <span>背景暗化护眼</span>
+          <input type="range" id="b-scrim" min="0" max="70" step="5" oninput="$('b-scrim-v').textContent=this.value+'%';scheduleBrandingSave()" onchange="saveBranding()">
+          <span class="num" id="b-scrim-v" style="width:34px;text-align:right">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 2: DECOR / CHROME -->
+    <div class="layer-card">
+      <div class="layer-head">
+        <span class="layer-title"><span class="layer-badge">层 2</span>边框装饰层 <span class="path-tag">素材/02_边框装饰层</span></span>
+        <label class="layer-toggle"><span>显示</span><input type="checkbox" id="b-show-decor" onchange="saveBranding()"></label>
+      </div>
+      <div class="layer-body">
+        <div class="asset-card" style="padding:8px">
+          <img class="asset-thumb rect" id="prev-decor" src="/asset/decor" alt="边框层">
+          <div class="asset-info">
+            <div class="asset-name">牌桌外框与选手分割线（透明层）</div>
+            <div class="inline-row">
+              <button class="xs primary" onclick="pickUpload('/api/asset/decor?cutout=1','image/png,image/webp')">上传边框</button>
+              <button class="xs" onclick="location.href='/asset/decor?download=1'">下载</button>
+              <button class="xs" onclick="resetAsset('/api/asset/decor/reset','边框装饰层')">恢复默认</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 3: TOP-LEFT LOGO -->
+    <div class="layer-card">
+      <div class="layer-head">
+        <span class="layer-title"><span class="layer-badge">层 3</span>左上角图标 <span class="path-tag">素材/03_左上角图标</span></span>
+        <label class="layer-toggle"><span>显示</span><input type="checkbox" id="b-show-logo" onchange="saveBranding()"></label>
+      </div>
+      <div class="layer-body">
+        <div class="asset-card" style="padding:8px">
+          <img class="asset-thumb" id="prev-logo" src="/asset/logo" alt="Logo">
+          <div class="asset-info">
+            <div class="asset-name">独立角标 / 赛事图标</div>
+            <div class="inline-row">
+              <button class="xs primary" onclick="uploadLogo()">上传图标</button>
+              <button class="xs" onclick="location.href='/asset/logo?download=1'">下载</button>
+              <button class="xs" onclick="resetAsset('/api/asset/logo/reset','左上图标')">恢复默认</button>
+            </div>
+          </div>
+        </div>
+        <div class="seg" style="width:100%">
+          <button style="flex:1" id="logo-shape-circle" onclick="setLogoShape('circle')">圆形裁切</button>
+          <button style="flex:1" id="logo-shape-orig" onclick="setLogoShape('original')">保留原图透明 PNG</button>
+        </div>
+        <div class="row2">
+          <label class="switch-row" style="padding:5px 8px;font-size:11.5px"><span>上传自动去纯色底</span><input type="checkbox" id="b-logo-rmbg"></label>
+          <label class="switch-row" style="padding:5px 8px;font-size:11.5px"><span>边缘抗锯齿锐化</span><input type="checkbox" id="b-logo-enh" checked></label>
+        </div>
+        <div class="field">
+          <label>图标衬底（解决深色图标与深蓝背景色差）</label>
+          <div class="seg" style="width:100%">
+            <button style="flex:1" id="logo-bd-none" onclick="setLogoBackdrop('none')">透明直出</button>
+            <button style="flex:1" id="logo-bd-glow" onclick="setLogoBackdrop('glow')">柔光描边</button>
+            <button style="flex:1" id="logo-bd-white" onclick="setLogoBackdrop('white_circle')">白底圆徽章</button>
+          </div>
+        </div>
+        <div class="range-row">
+          <span>图标尺寸</span>
+          <input type="range" id="b-logo-size" min="100" max="240" step="4" oninput="$('b-logo-sz-v').textContent=this.value+'px';scheduleBrandingSave()" onchange="saveBranding()">
+          <span class="num" id="b-logo-sz-v" style="width:42px;text-align:right">208px</span>
+        </div>
+        <div class="row2">
+          <div class="field"><label>水平微调 X (px)</label><input type="number" id="b-logo-dx" min="-80" max="80" step="2" oninput="scheduleBrandingSave()" onchange="saveBranding()"></div>
+          <div class="field"><label>垂直微调 Y (px)</label><input type="number" id="b-logo-dy" min="-60" max="60" step="2" oninput="scheduleBrandingSave()" onchange="saveBranding()"></div>
+        </div>
+        <div><button class="xs" onclick="resetLogoTransform()">尺寸与位置居中复位</button></div>
+      </div>
+    </div>
+
+    <!-- LAYER 4: ALL TEXTS & TOP HUD -->
+    <div class="layer-card">
+      <div class="layer-head">
+        <span class="layer-title"><span class="layer-badge">层 4</span>画面全部文案与开关</span>
+        <button class="xs primary" onclick="saveBranding()">立即同步</button>
+      </div>
+      <div class="layer-body">
+        <label class="switch-row" style="padding:6px 9px;font-size:12.5px"><span>顶部居中半庄与局数</span><input type="checkbox" id="b-show-hud" onchange="saveBranding()"></label>
+        <label class="switch-row" style="padding:6px 9px;font-size:12.5px"><span>顶部赛事标题与 LIVE 徽章</span><input type="checkbox" id="b-show-titles" onchange="saveBranding()"></label>
+        <label class="switch-row" style="padding:6px 9px;font-size:12.5px"><span>底部左右角标文案</span><input type="checkbox" id="b-show-footer" onchange="saveBranding()"></label>
+        <div class="row2">
+          <div class="field"><label>左上主标题</label><input type="text" id="b-tl" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>右上角标</label><input type="text" id="b-tr" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>左下角标</label><input type="text" id="b-fl" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>右下角标</label><input type="text" id="b-fr" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>状态徽章（留空隐藏）</label><input type="text" id="b-live" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>等待对局提示（留空隐藏）</label><input type="text" id="b-wait" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>阶段 1 标签（顶部红标）</label><input type="text" id="b-h1-lbl" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>阶段 2 标签（顶部红标）</label><input type="text" id="b-h2-lbl" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+        </div>
+        <div class="row4">
+          <div class="field"><label>本局标签</label><input type="text" id="b-lbl-live" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>半1标签</label><input type="text" id="b-lbl-h1" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>总分标签</label><input type="text" id="b-lbl-tot" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>顺位后缀</label><input type="text" id="b-rk-suf" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 5: EDITABLE & EXTENSIBLE RULE PRESETS -->
+    <div class="layer-card">
+      <div class="layer-head">
+        <span class="layer-title"><span class="layer-badge">规则</span>精算规则与预设管理</span>
+        <button class="xs ok" onclick="addRulePreset()">+ 新增规则</button>
+      </div>
+      <div class="layer-body">
+        <div class="preset-list" id="preset-list"></div>
+        <div class="inline-row">
+          <input type="text" id="r-preset-name" style="flex:1;min-width:0;padding:5px 8px" maxlength="20" placeholder="当前规则名称" onkeydown="if(event.key==='Enter')saveActivePreset()">
+          <button class="xs primary" onclick="saveActivePreset()">保存修改</button>
+          <button class="xs danger" id="btn-del-preset" onclick="deleteActivePreset()">删除</button>
+        </div>
+        <div class="row2">
+          <div class="field"><label>原点 / 返点</label><input type="number" id="r-origin" step="1000" onchange="saveActivePreset(true)"></div>
+          <div class="field"><label>晋级人数（Top N）</label><input type="number" id="r-adv" min="1" max="3" onchange="saveActivePreset(true)"></div>
+        </div>
+        <div class="field">
+          <label>顺位马点（1位 / 2位 / 3位 / 4位）</label>
+          <div class="row4">
+            <input type="number" id="r-u0" step="0.5" onchange="saveActivePreset(true)">
+            <input type="number" id="r-u1" step="0.5" onchange="saveActivePreset(true)">
+            <input type="number" id="r-u2" step="0.5" onchange="saveActivePreset(true)">
+            <input type="number" id="r-u3" step="0.5" onchange="saveActivePreset(true)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 6: EXPORT DIRECTORY & BACKUP -->
+    <div class="layer-card">
+      <div class="layer-head">
+        <span class="layer-title"><span class="layer-badge">导出</span>文件导出与保存路径</span>
+        <button class="xs" onclick="openExportDir()">打开目录</button>
+      </div>
+      <div class="layer-body">
+        <div class="field">
+          <label>默认保存文件夹（项目相对路径或任意绝对路径）</label>
+          <div class="inline-row">
+            <input type="text" id="exp-dir" style="flex:1;min-width:0;padding:5px 8px" placeholder="导出" onkeydown="if(event.key==='Enter')saveExportDir()">
+            <button class="xs primary" onclick="saveExportDir()">应用</button>
+            <button class="xs" onclick="browseExportDir()">选择...</button>
+            <button class="xs" onclick="resetExportDir()">默认</button>
+          </div>
+          <div class="hint-note" id="exp-resolved" style="word-break:break-all">当前保存位置：项目内 导出/</div>
+        </div>
+        <div class="inline-row">
+          <button class="sm ok" onclick="exportToFolder('config')">导出配置 JSON</button>
+          <button class="sm" onclick="exportToFolder('report')">导出战报 CSV</button>
+          <button class="sm" onclick="exportToFolder('frame')">导出合成底图 PNG</button>
+          <button class="sm" onclick="importConfig()">导入配置 JSON</button>
+        </div>
+        <div class="hint-note" id="exp-last" style="color:#6ee7b7;display:none"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MODAL: HANCHAN 1 CORRECTION & RECALCULATION -->
+<div class="modal" id="modal-h1-edit" style="width:min(620px,94vw)">
+  <div class="drawer-head">
+    <h2>第 1 半庄分数录入 / 纠错重算</h2>
+    <button class="ghost sm" onclick="closeOverlays()">✕</button>
+  </div>
+  <div class="drawer-body" style="gap:12px">
+    <div class="inline-row" style="justify-content:space-between">
+      <div class="seg">
+        <button id="h1m-tab-scores" class="active" onclick="setH1ModalMode('scores')">按半1终局点数重算（推荐）</button>
+        <button id="h1m-tab-pt" onclick="setH1ModalMode('pt')">直接修改半1精算点</button>
+      </div>
+      <button class="xs" onclick="loadLiveIntoH1Modal()" title="将当前牌桌识别到的四家分数填入">填入当前牌桌</button>
+    </div>
+
+    <div class="hint-note" id="h1m-guide">修改任意选手的第 1 半庄终局点数后，系统将按当前赛事规则自动重新计算 4 位选手的半 1 精算，并立即同步重算第 2 半庄总分与直播画面。</div>
+
+    <div id="h1m-rows" style="display:flex;flex-direction:column;gap:7px"></div>
+
+    <div class="inline-row" style="justify-content:space-between;padding:8px 10px;border-radius:8px;background:#0c1324;border:1px solid var(--line)">
+      <span class="num" id="h1m-check" style="font-size:12.5px;font-weight:600">检算中...</span>
+      <span class="num" id="h1m-rule" style="font-size:11.5px;color:var(--sub)"></span>
+    </div>
+
+    <div class="inline-row" style="justify-content:flex-end;gap:8px">
+      <button class="sm" onclick="closeOverlays()">取消</button>
+      <button class="sm warn" onclick="submitH1Edit(false)">保存并保持解锁</button>
+      <button class="sm primary" onclick="submitH1Edit(true)">保存并锁定半1（实时重算总分）</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BILIBILI LIVE SETUP -->
+<div class="modal" id="modal-obs">
+  <div class="drawer-head">
+    <h2>哔哩哔哩直播姬 2 步接入</h2>
+    <button class="ghost sm" onclick="closeOverlays()">✕</button>
+  </div>
+  <div class="drawer-body" style="gap:12px">
+    <div class="step-box">
+      <div class="step-num"><i>1</i><span>底层：添加游戏进程 / 窗口采集（Steam 雀魂麻將）</span></div>
+      <div style="color:var(--sub);font-size:12.5px">画布 1920×1080，游戏画面摆放在 <b style="color:#e2e8f0">X=300, Y=90</b>，尺寸 <b style="color:#e2e8f0">1600×900</b>（无需最小化，后台覆盖可正常抓分）。</div>
+    </div>
+    <div class="step-box">
+      <div class="step-num"><i>2</i><span>顶层：添加浏览器源（铺满 1920×1080，单层含四象外框与实时比分）</span></div>
+      <div class="url-copy">
+        <code id="obs-url-live">http://127.0.0.1:8765/live</code>
+        <button class="xs primary" onclick="copyUrl('/live',this)">复制</button>
+      </div>
+    </div>
+    <div class="step-box" style="background:rgba(15,23,42,.55)">
+      <div style="font-size:12px;color:var(--sub)">兼容旧 3 层静态底图方案（仅文字与头像层）：</div>
+      <div class="url-copy">
+        <code id="obs-url-four">http://127.0.0.1:8765/overlay-four</code>
+        <button class="xs" onclick="copyUrl('/overlay-four',this)">复制</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const SEATS = [['left','左'],['bottom','下'],['right','右'],['top','上']];
+const SEAT_CN = {left:'左家',bottom:'下家',right:'右家',top:'上家'};
+
+let latest = null;
+let monitorView = 'live';
+let lastRawVer = '';
+let brandingHydrated = false;
+let playersHydrated = false;
+let saveTimer = null;
+let saveBusy = false;
+
+const $ = (id) => document.getElementById(id);
+
+function toast(msg, kind='') {
+  const wrap = $('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 220); }, 2400);
+}
+
+function setSaveBadge(txt, cls='') {
+  const el = $('save-state');
+  el.textContent = txt;
+  el.className = 'save-state ' + cls;
+}
+
+function ptCls(v, adv=false) {
+  if (adv) return 'pt-adv';
+  if (v === null || v === undefined) return 'pt-zero';
+  if (v > 0.04) return 'pt-pos';
+  if (v < -0.04) return 'pt-neg';
+  return 'pt-zero';
+}
+
+function fmtScore(v) {
+  if (v === null || v === undefined) return '—';
+  return Number(v).toLocaleString('en-US');
+}
+
+function fmtClock(ts) {
+  if (!ts) return '--:--:--';
+  const d = new Date(ts * 1000);
+  return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2,'0')).join(':');
+}
+
+// ---------- Build 4 Player Cards Once ----------
+function buildPlayerCards() {
+  const list = $('player-list');
+  list.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    card.id = 'pcard-' + i;
+    card.innerHTML = `
+      <div class="av-col">
+        <div class="av-wrap" onclick="pickUpload('/api/avatar/${i}','image/*')" title="点击上传本地自定义头像">
+          <img class="av-img" id="av-img-${i}" alt="头像">
+          <div class="av-hover">更换</div>
+          <div class="av-wind" id="av-wind-${i}"></div>
+          <div class="av-rank num" id="av-rank-${i}"></div>
+        </div>
+        <div class="av-ctrl">
+          <button class="chip-btn on" id="av-auto-${i}" onclick="toggleAutoAvatar(${i})" title="切换自动抓取雀魂角色头像 / 自定义头像">角色</button>
+          <button class="chip-btn" onclick="location.href='/avatar/${i}?download=1'" title="下载当前圆形头像 PNG">↓</button>
+        </div>
+      </div>
+
+      <div class="id-col">
+        <div class="name-row">
+          <input type="text" class="name-inp" id="p-name-${i}" maxlength="24" placeholder="选手 ID"
+            oninput="onNameEdit(${i})" onchange="commitPlayers()" onkeydown="if(event.key==='Enter')this.blur()">
+          <button class="chip-btn on" id="p-aname-${i}" onclick="toggleAutoName(${i})" title="开启后自动同步牌桌 OCR 识别到的玩家 ID">自动</button>
+        </div>
+        <div class="ocr-hint" id="p-ocr-${i}"></div>
+        <div class="seat-row">
+          <div class="seat-seg" id="p-seat-${i}">
+            ${SEATS.map(([k,lbl]) => `<button data-seat="${k}" onclick="selectSeat(${i},'${k}')">${lbl}</button>`).join('')}
+          </div>
+          <span class="adv-tag">晋级</span>
+        </div>
+      </div>
+
+      <div class="score-col num">
+        <div class="score-top">
+          <div class="score-val empty" id="p-score-${i}">—</div>
+          <div class="pt-live pt-zero" id="p-livept-${i}">—</div>
+        </div>
+        <div class="h1-mode-note">
+          <span>当前为半1模式</span>
+          <span id="p-h1-saved-tag-${i}"></span>
+        </div>
+        <div class="pt-grid">
+          <div class="h1-box">
+            <span class="h1-lbl" id="p-h1lbl-${i}">半1精算</span>
+            <input type="text" class="h1-inp num" id="p-h1-${i}" placeholder="0.0"
+              oninput="schedulePlayersSave()" onchange="commitPlayers()" onkeydown="if(event.key==='Enter')this.blur()">
+          </div>
+          <div class="tot-box">
+            <span class="tot-lbl">两半庄总分</span>
+            <span class="tot-val pt-zero" id="p-tot-${i}">—</span>
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  }
+}
+
+// Local UI state for the 4 cards (mirrors server except while user edits)
+let localPlayers = Array.from({length:4}, (_,i) => ({
+  name: '选手' + (i+1), auto_name: true, auto_avatar: true, seat: SEATS[i][0], hanchan1_pt: ''
+}));
+
+function renderPlayersFromState(s) {
+  const locked = !!(s.match && s.match.hanchan1_locked);
+  const isH2 = !!(s.match && s.match.hanchan === 2);
+  const focusId = document.activeElement ? document.activeElement.id : '';
+  const b = s.branding || {};
+  const h1Name = b.hanchan1_label || '第1半庄';
+  const h2Name = b.hanchan2_label || '第2半庄';
+
+  // Update clear Phase Header Strip (Hanchan 1 vs Hanchan 2 distinction)
+  const pList = $('player-list');
+  pList.classList.toggle('mode-h1', !isH2);
+  pList.classList.toggle('mode-h2', isH2);
+  const pBar = $('phase-bar');
+  pBar.className = 'phase-bar ' + (isH2 ? 'h2' : 'h1');
+  $('phase-tag').textContent = isH2 ? (h2Name + ' · 两半庄累计总分') : (h1Name + ' · 仅计本局');
+  const pLock = $('phase-lock');
+  if (isH2) {
+    pLock.style.display = 'inline-flex';
+    pLock.className = 'phase-lock ' + (locked ? 'locked' : 'open');
+    pLock.textContent = locked ? '🔒 半1已锁定' : '✏️ 半1可改（即时重算）';
+    $('phase-desc').textContent = locked
+      ? '半1精算已锁定防误触，直播画面按「半1 + 本局」实时累计；若半1分数有误，点击「修改/重算半1」或解锁即可立即修正并重算总分。'
+      : '半1已解锁：可直接改下方卡片的「半1精算」，或点「修改/重算半1」按终局点数重算；改完后点「重新锁定半1」防误触。';
+    $('btn-finish-h1').style.display = 'none';
+    $('btn-edit-h1').textContent = '修改 / 重算半1';
+    $('btn-edit-h1').className = 'sm primary';
+    $('btn-lock-h1').style.display = 'inline-flex';
+    $('btn-lock-h1').textContent = locked ? '🔓 解锁直接改' : '🔒 重新锁定半1';
+    $('btn-lock-h1').className = 'sm ' + (locked ? 'warn' : 'ok');
+    $('btn-back-h1').style.display = 'inline-flex';
+  } else {
+    pLock.style.display = 'none';
+    $('phase-desc').textContent = '直播画面仅显示本局实时点数与精算；打完第 1 半庄后点击「结算半1并进半2」自动锁定带入第 2 半庄。';
+    $('btn-finish-h1').style.display = 'inline-flex';
+    $('btn-edit-h1').textContent = '手动录入半1';
+    $('btn-edit-h1').className = 'sm';
+    $('btn-lock-h1').style.display = 'none';
+    $('btn-back-h1').style.display = 'none';
+  }
+
+  s.players.forEach((p, i) => {
+    // Update local model when not actively focused
+    if (!saveBusy) {
+      localPlayers[i].seat = p.seat;
+      localPlayers[i].auto_name = !!p.auto_name;
+      localPlayers[i].auto_avatar = !!p.auto_avatar;
+      if (focusId !== 'p-name-' + i) {
+        localPlayers[i].name = p.auto_name && p.ocr_name ? p.ocr_name : (p.name || p.display_name || '');
+      }
+      if (focusId !== 'p-h1-' + i) {
+        localPlayers[i].hanchan1_pt = p.hanchan1_pt !== null && p.hanchan1_pt !== undefined ? p.hanchan1_pt_text : '';
+      }
+    }
+
+    const card = $('pcard-' + i);
+    card.classList.toggle('advancing', !!p.advancing);
+    card.classList.toggle('dealer', !!p.is_dealer);
+
+    const img = $('av-img-' + i);
+    const avVer = String(s.avatars?.[i] ?? 0);
+    if (img.dataset.v !== avVer) {
+      img.src = '/avatar/' + i + '?v=' + encodeURIComponent(avVer);
+      img.dataset.v = avVer;
+    }
+
+    const avAutoBtn = $('av-auto-' + i);
+    avAutoBtn.classList.toggle('on', !!localPlayers[i].auto_avatar);
+    avAutoBtn.textContent = localPlayers[i].auto_avatar ? '角色' : '自定';
+
+    const wind = $('av-wind-' + i);
+    if (p.wind) {
+      wind.style.display = 'flex';
+      wind.textContent = p.wind;
+      wind.classList.toggle('dealer', !!p.is_dealer);
+    } else {
+      wind.style.display = 'none';
+    }
+
+    const rk = $('av-rank-' + i);
+    const rNum = isH2 ? p.total_rank : p.live_rank;
+    if (rNum) {
+      rk.style.display = 'inline-flex';
+      rk.textContent = rNum + '位';
+      rk.classList.toggle('top', isH2 ? !!p.advancing : rNum === 1);
+    } else {
+      rk.style.display = 'none';
+    }
+
+    const nameInp = $('p-name-' + i);
+    if (focusId !== 'p-name-' + i && !saveBusy) {
+      nameInp.value = localPlayers[i].name;
+    }
+    const anBtn = $('p-aname-' + i);
+    anBtn.classList.toggle('on', !!localPlayers[i].auto_name);
+
+    const ocrHint = $('p-ocr-' + i);
+    if (p.ocr_name) {
+      ocrHint.innerHTML = '牌桌识别：<b>' + escHtml(p.ocr_name) + '</b>';
+    } else {
+      ocrHint.textContent = '牌桌座位：' + (SEAT_CN[p.seat] || p.seat);
+    }
+
+    [...$('p-seat-' + i).children].forEach(b => {
+      b.classList.toggle('active', b.dataset.seat === localPlayers[i].seat);
+    });
+
+    const sc = $('p-score-' + i);
+    sc.textContent = fmtScore(p.score);
+    sc.classList.toggle('empty', p.score === null || p.score === undefined);
+
+    const lp = $('p-livept-' + i);
+    lp.textContent = p.live_pt_text ?? '—';
+    lp.className = 'pt-live ' + ptCls(p.live_pt);
+
+    const h1SavedTag = $('p-h1-saved-tag-' + i);
+    if (h1SavedTag) {
+      h1SavedTag.textContent = p.hanchan1_pt !== null && p.hanchan1_pt !== undefined ? ('已存半1: ' + p.hanchan1_pt_text) : '仅计本局';
+    }
+
+    const h1Inp = $('p-h1-' + i);
+    h1Inp.disabled = locked;
+    $('p-h1lbl-' + i).textContent = locked ? '半1 (已锁)' : '半1精算';
+    if (focusId !== 'p-h1-' + i && !saveBusy) {
+      h1Inp.value = localPlayers[i].hanchan1_pt;
+    }
+
+    const tot = $('p-tot-' + i);
+    tot.textContent = p.total_pt_text ?? '—';
+    tot.className = 'tot-val ' + ptCls(p.total_pt, !!p.advancing);
+  });
+  playersHydrated = true;
+}
+
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// ---------- Interactive Player Actions (Auto-Save & Smart Swap) ----------
+function onNameEdit(i) {
+  localPlayers[i].name = $('p-name-' + i).value;
+  if (localPlayers[i].auto_name) {
+    localPlayers[i].auto_name = false;
+    $('p-aname-' + i).classList.remove('on');
+  }
+  schedulePlayersSave();
+}
+
+function schedulePlayersSave() {
+  clearTimeout(saveTimer);
+  setSaveBadge('待保存...', 'saving');
+  saveTimer = setTimeout(() => commitPlayers(), 420);
+}
+
+function toggleAutoName(i) {
+  localPlayers[i].auto_name = !localPlayers[i].auto_name;
+  $('p-aname-' + i).classList.toggle('on', localPlayers[i].auto_name);
+  if (localPlayers[i].auto_name && latest?.players?.[i]?.ocr_name) {
+    localPlayers[i].name = latest.players[i].ocr_name;
+    $('p-name-' + i).value = localPlayers[i].name;
+  }
+  commitPlayers();
+}
+
+function toggleAutoAvatar(i) {
+  localPlayers[i].auto_avatar = !localPlayers[i].auto_avatar;
+  commitPlayers();
+}
+
+function selectSeat(i, newSeat) {
+  const oldSeat = localPlayers[i].seat;
+  if (oldSeat === newSeat) return;
+  const other = localPlayers.findIndex((p, idx) => idx !== i && p.seat === newSeat);
+  localPlayers[i].seat = newSeat;
+  if (other >= 0) localPlayers[other].seat = oldSeat;
+  commitPlayers();
+}
+
+async function commitPlayers(extraMatch = null) {
+  if (!latest) return;
+  saveBusy = true;
+  setSaveBadge('保存中...', 'saving');
+  const playersPayload = localPlayers.map((lp, i) => ({
+    name: $('p-name-' + i).value.trim(),
+    auto_name: !!lp.auto_name,
+    auto_avatar: !!lp.auto_avatar,
+    seat: lp.seat,
+    hanchan1_pt: $('p-h1-' + i).value.trim(),
+  }));
+  const matchPayload = Object.assign({
+    hanchan: latest.match?.hanchan || 1,
+    hanchan1_locked: !!latest.match?.hanchan1_locked,
+  }, extraMatch || {});
+  try {
+    const r = await fetch('/api/players', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({players: playersPayload, match: matchPayload}),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({error: '保存失败'}));
+      toast(e.error || '保存失败', 'err');
+      setSaveBadge('保存出错', '');
+      return;
+    }
+    setSaveBadge('已自动保存 ✓', 'saved');
+  } finally {
+    saveBusy = false;
+    pollState();
+  }
+}
+
+async function setHanchan(h) {
+  if (!latest) return;
+  await commitPlayers({hanchan: h});
+  toast('已切换至第' + h + '半庄', 'ok');
+}
+
+async function toggleLockH1() {
+  if (!latest) return;
+  const next = !latest.match?.hanchan1_locked;
+  await commitPlayers({hanchan1_locked: next});
+  toast(next ? '已锁定第1半庄精算' : '已解锁第1半庄精算', 'ok');
+}
+
+async function fillH1FromLive() {
+  if (!latest) return;
+  const hasAll = latest.players.every(p => p.live_pt !== null && p.live_pt !== undefined);
+  if (!hasAll) {
+    toast('当前未识别完整四家点数，已为你打开手动录入弹窗', 'err');
+    openH1Modal();
+    return;
+  }
+  const pts = latest.players.map(p => p.live_pt);
+  const scores = latest.players.map(p => p.score);
+  const r = await fetch('/api/hanchan1', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: 'pt', hanchan1_pt: pts, scores: scores, hanchan: 2, hanchan1_locked: true }),
+  });
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({ error: '写入失败' }));
+    toast(e.error || '写入失败', 'err');
+    return;
+  }
+  toast('已结算并锁定第 1 半庄，切换至第 2 半庄 ✓', 'ok');
+  pollState();
+}
+
+// ---------- Hanchan 1 Manual Correction & Recalculation Modal ----------
+let h1ModalMode = 'scores';
+let h1ModalEast1 = 0;
+
+function openH1Modal() {
+  if (!latest) return;
+  const hasScores = latest.players.some(p => p.hanchan1_score !== null && p.hanchan1_score !== undefined)
+    || latest.players.every(p => p.score !== null && p.score !== undefined);
+  h1ModalMode = hasScores ? 'scores' : 'pt';
+  const eastSeat = latest.situation?.east1_seat;
+  const eastIdx = latest.players.findIndex(p => p.seat === eastSeat);
+  h1ModalEast1 = eastIdx >= 0 ? eastIdx : 0;
+  openModal('h1-edit');
+  renderH1ModalRows(false);
+}
+
+function setH1ModalMode(mode) {
+  h1ModalMode = mode === 'pt' ? 'pt' : 'scores';
+  renderH1ModalRows(false);
+}
+
+function loadLiveIntoH1Modal() {
+  if (!latest) return;
+  renderH1ModalRows(true);
+  toast('已填入当前牌桌实时分数', 'ok');
+}
+
+function renderH1ModalRows(preferLive) {
+  $('h1m-tab-scores').classList.toggle('active', h1ModalMode === 'scores');
+  $('h1m-tab-pt').classList.toggle('active', h1ModalMode === 'pt');
+  $('h1m-guide').textContent = h1ModalMode === 'scores'
+    ? '输入 4 位选手的第 1 半庄终局点数并选择半 1 东一起家（用于同分顺位），系统自动按当前规则重算半 1 精算与第 2 半庄总分。'
+    : '直接修改 4 位选手的第 1 半庄精算点（如 +22.4 / -18.5），保存后立即实时重算第 2 半庄总分与晋级线。';
+
+  const rules = latest?.rules || { origin: 25000, uma: [15, 5, -5, -15] };
+  $('h1m-rule').textContent = '规则：' + rules.origin + ' · ' + (rules.uma || [15,5,-5,-15]).map(v => (v > 0 ? '+' : '') + v).join('/');
+
+  const wrap = $('h1m-rows');
+  wrap.innerHTML = '';
+  (latest?.players || []).forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'h1-edit-row' + (h1ModalMode === 'pt' ? ' pt-mode' : '');
+    const avVer = String(latest?.avatars?.[i] ?? 0);
+    if (h1ModalMode === 'scores') {
+      const defScore = preferLive
+        ? (p.score ?? '')
+        : (p.hanchan1_score !== null && p.hanchan1_score !== undefined ? p.hanchan1_score : (p.score ?? ''));
+      row.innerHTML = `
+        <div class="h1-edit-who">
+          <img src="/avatar/${i}?v=${encodeURIComponent(avVer)}" alt="">
+          <span title="${escHtml(p.display_name)}">${escHtml(p.display_name)}</span>
+        </div>
+        <input type="number" class="num" id="h1m-sc-${i}" step="100" placeholder="终局点数 (如 25000)" value="${defScore}" oninput="recalcH1Preview()">
+        <label class="east-radio"><input type="radio" name="h1m-east" value="${i}" ${h1ModalEast1 === i ? 'checked' : ''} onchange="h1ModalEast1=${i};recalcH1Preview()">东1起家</label>
+        <div class="h1-calc-out num" id="h1m-out-${i}">—</div>
+      `;
+    } else {
+      const defPt = preferLive
+        ? (p.live_pt !== null && p.live_pt !== undefined ? p.live_pt_text : '')
+        : (p.hanchan1_pt !== null && p.hanchan1_pt !== undefined ? p.hanchan1_pt_text : (p.live_pt !== null && p.live_pt !== undefined ? p.live_pt_text : ''));
+      row.innerHTML = `
+        <div class="h1-edit-who">
+          <img src="/avatar/${i}?v=${encodeURIComponent(avVer)}" alt="">
+          <span title="${escHtml(p.display_name)}">${escHtml(p.display_name)}</span>
+        </div>
+        <input type="text" class="num" id="h1m-pt-${i}" placeholder="半1精算 (如 +18.5)" value="${escHtml(defPt)}" oninput="recalcH1Preview()">
+        <div class="h1-calc-out num" id="h1m-out-${i}">—</div>
+      `;
+    }
+    wrap.appendChild(row);
+  });
+  recalcH1Preview();
+}
+
+function recalcH1Preview() {
+  const rules = latest?.rules || { origin: 25000, uma: [15, 5, -5, -15] };
+  const checkEl = $('h1m-check');
+  if (h1ModalMode === 'scores') {
+    const vals = [0, 1, 2, 3].map(i => {
+      const s = ($('h1m-sc-' + i)?.value ?? '').trim();
+      return s === '' ? null : Number(s);
+    });
+    if (vals.some(v => v === null || Number.isNaN(v))) {
+      [0, 1, 2, 3].forEach(i => { const o = $('h1m-out-' + i); if (o) { o.textContent = '—'; o.className = 'h1-calc-out num pt-zero'; } });
+      checkEl.textContent = '请填全 4 位选手的第 1 半庄终局点数';
+      checkEl.style.color = '#fbbf24';
+      return;
+    }
+    const sum = vals.reduce((a, b) => a + b, 0);
+    const expected = (rules.origin || 25000) * 4;
+    const prio = [0, 1, 2, 3].map(i => (i - h1ModalEast1 + 4) % 4);
+    const order = [0, 1, 2, 3].sort((a, b) => (vals[b] - vals[a]) || (prio[a] - prio[b]));
+    const uma = rules.uma || [15, 5, -5, -15];
+    order.forEach((idx, rIdx) => {
+      const rawPt = Math.round(((vals[idx] - (rules.origin || 25000)) / 1000) * 10) / 10;
+      let pt = Math.round((rawPt + Number(uma[rIdx] || 0)) * 10) / 10;
+      if (Math.abs(pt) < 0.05) pt = 0.0;
+      const o = $('h1m-out-' + idx);
+      if (o) {
+        o.textContent = (rIdx + 1) + '位 ' + (pt > 0 ? '+' : '') + pt.toFixed(1);
+        o.className = 'h1-calc-out num ' + ptCls(pt);
+      }
+    });
+    const ok = sum === expected;
+    checkEl.textContent = '四家点数合计：' + sum.toLocaleString('en-US') + (ok ? ' ✓' : '（标准应为 ' + expected.toLocaleString('en-US') + '）');
+    checkEl.style.color = ok ? '#34d399' : '#fbbf24';
+  } else {
+    const vals = [0, 1, 2, 3].map(i => {
+      const s = ($('h1m-pt-' + i)?.value ?? '').trim().replace(/[＋]/g, '+').replace(/[－−–]/g, '-');
+      const v = s === '' ? null : Number(s);
+      const o = $('h1m-out-' + i);
+      if (o) {
+        if (v !== null && !Number.isNaN(v)) {
+          o.textContent = (v > 0 ? '+' : '') + v.toFixed(1);
+          o.className = 'h1-calc-out num ' + ptCls(v);
+        } else {
+          o.textContent = '—';
+          o.className = 'h1-calc-out num pt-zero';
+        }
+      }
+      return (v === null || Number.isNaN(v)) ? null : v;
+    });
+    if (vals.every(v => v !== null)) {
+      const sum = Math.round(vals.reduce((a, b) => a + b, 0) * 10) / 10;
+      const zeroOk = Math.abs(sum) < 0.05;
+      checkEl.textContent = '四家半1精算合计：' + (sum > 0 ? '+' : '') + sum.toFixed(1) + (zeroOk ? ' ✓' : '（建议核对是否归零）');
+      checkEl.style.color = zeroOk ? '#34d399' : '#fbbf24';
+    } else {
+      checkEl.textContent = '可补全全部 4 位选手的半 1 精算点';
+      checkEl.style.color = '#94a3b8';
+    }
+  }
+}
+
+async function submitH1Edit(lockAfter) {
+  let body;
+  if (h1ModalMode === 'scores') {
+    const scores = [0, 1, 2, 3].map(i => ($('h1m-sc-' + i)?.value ?? '').trim());
+    if (scores.some(s => s === '')) {
+      toast('请填全 4 位选手的终局点数', 'err');
+      return;
+    }
+    body = { mode: 'scores', scores, east1_index: h1ModalEast1, hanchan: 2, hanchan1_locked: !!lockAfter };
+  } else {
+    const pts = [0, 1, 2, 3].map(i => ($('h1m-pt-' + i)?.value ?? '').trim());
+    body = { mode: 'pt', hanchan1_pt: pts, hanchan: 2, hanchan1_locked: !!lockAfter };
+  }
+  const r = await fetch('/api/hanchan1', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    toast(d.error || '保存半1失败', 'err');
+    return;
+  }
+  closeOverlays();
+  toast(lockAfter ? '已重算并锁定第 1 半庄，两半庄总分已更新 ✓' : '已重算第 1 半庄（保持解锁可继续微调）✓', 'ok');
+  pollState();
+}
+
+async function matchSeats() {
+  const r = await fetch('/api/match-seats', {method: 'POST'});
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({error: '对座失败'}));
+    toast(e.error || '对座失败', 'err');
+    return;
+  }
+  toast('已按牌桌 ID 自动匹配座位', 'ok');
+  pollState();
+}
+
+async function rescanNames() {
+  await fetch('/api/rescan-names', {method: 'POST'});
+  toast('已触发重抓牌桌 ID 与角色头像', 'ok');
+}
+
+async function resetMatch() {
+  if (!confirm('确认新开一场？将重置为第1半庄、清空半1精算并重新抓取四家 ID 与头像。')) return;
+  const r = await fetch('/api/reset-match', {method: 'POST'});
+  if (r.ok) {
+    toast('已重置为新一场对局', 'ok');
+    pollState();
+  }
+}
+
+// ---------- Monitor View Toggle ----------
+function setMonitorView(mode) {
+  monitorView = mode;
+  $('view-live').classList.toggle('active', mode === 'live');
+  $('view-raw').classList.toggle('active', mode === 'raw');
+  $('mon-iframe').style.display = mode === 'live' ? 'block' : 'none';
+  $('mon-hud').style.display = mode === 'raw' ? 'flex' : 'none';
+  if (mode === 'raw') {
+    refreshRawFrame(latest?.board_version || '0', true);
+  } else {
+    $('mon-raw').style.display = 'none';
+    $('mon-empty').style.display = 'none';
+  }
+}
+
+function refreshRawFrame(bv, force=false) {
+  if (monitorView !== 'raw') return;
+  if (!bv || bv === '0') {
+    $('mon-raw').style.display = 'none';
+    $('mon-empty').style.display = 'flex';
+    return;
+  }
+  $('mon-empty').style.display = 'none';
+  $('mon-raw').style.display = 'block';
+  if (!force && bv === lastRawVer) return;
+  lastRawVer = bv;
+  const pre = new Image();
+  pre.onload = () => { $('mon-raw').src = pre.src; };
+  pre.src = '/asset/live-board?v=' + encodeURIComponent(bv);
+}
+
+// ---------- Drawers & Modals ----------
+function openDrawer(name) {
+  closeOverlays();
+  $('backdrop').classList.add('open');
+  $('drawer-' + name).classList.add('open');
+  if (name === 'capture') { loadWindows(); loadTestScenes(); }
+}
+
+function openModal(name) {
+  closeOverlays();
+  $('backdrop').classList.add('open');
+  $('modal-' + name).classList.add('open');
+}
+
+function closeOverlays() {
+  $('backdrop').classList.remove('open');
+  document.querySelectorAll('.drawer,.modal').forEach(el => el.classList.remove('open'));
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlays(); });
+
+// ---------- Capture Drawer ----------
+async function setCaptureMode(mode) {
+  const r = await fetch('/api/capture', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({mode}),
+  });
+  if (r.ok) {
+    toast(mode === 'window' ? '已切换至实时窗口采集' : '已切换至本地图片测试', 'ok');
+    pollState();
+  }
+}
+
+async function bindAutoMajsoul() {
+  const r = await fetch('/api/capture', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({mode: 'window', selected_hwnd: null, window_title: '雀魂'}),
+  });
+  if (r.ok) {
+    $('cap-keyword').value = '雀魂';
+    toast('已自动绑定 Steam 雀魂窗口', 'ok');
+    loadWindows();
+    pollState();
+  }
+}
+
+async function bindWindow(hwnd, title) {
+  const r = await fetch('/api/capture', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({mode: 'window', selected_hwnd: hwnd}),
+  });
+  if (r.ok) {
+    toast('已绑定窗口：' + title, 'ok');
+    loadWindows();
+    pollState();
+  }
+}
+
+async function applyKeyword() {
+  const kw = $('cap-keyword').value.trim() || '雀魂';
+  const r = await fetch('/api/capture', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({mode: 'window', selected_hwnd: null, window_title: kw}),
+  });
+  if (r.ok) {
+    toast('已按关键词「' + kw + '」自动匹配', 'ok');
+    pollState();
+  }
+}
+
+async function loadWindows(notify=false) {
+  const list = $('win-list');
+  try {
+    const r = await fetch('/api/windows?ts=' + Date.now());
+    const d = await r.json();
+    const activeHwnd = latest?.capture_runtime?.active_hwnd || latest?.capture?.selected_hwnd;
+    if (!d.windows || !d.windows.length) {
+      list.innerHTML = '<div style="color:var(--sub);font-size:12.5px">未检测到可用桌面窗口（请确认游戏窗口未最小化）</div>';
+      return;
+    }
+    list.innerHTML = '';
+    d.windows.forEach(w => {
+      const btn = document.createElement('button');
+      const isCur = activeHwnd && Number(activeHwnd) === Number(w.hwnd);
+      btn.className = 'win-card' + (isCur ? ' active' : '');
+      btn.innerHTML = `
+        <div class="win-main">
+          <div class="win-title">${escHtml(w.title)}</div>
+          <div class="win-meta num">${w.width} × ${w.height} · HWND ${w.hwnd}</div>
+        </div>
+        ${isCur ? '<span class="win-tag cur">采集中</span>' : (w.recommended ? '<span class="win-tag rec">推荐</span>' : '')}
+      `;
+      btn.onclick = () => bindWindow(w.hwnd, w.title);
+      list.appendChild(btn);
+    });
+    if (notify) toast('已刷新窗口列表（共 ' + d.windows.length + ' 个）', 'ok');
+  } catch (e) {
+    list.innerHTML = '<div style="color:#fb7185">读取窗口列表失败</div>';
+  }
+}
+
+async function loadTestScenes() {
+  const grid = $('scene-grid');
+  try {
+    const r = await fetch('/api/test-scenes?ts=' + Date.now());
+    const d = await r.json();
+    const activeFile = latest?.capture?.mode === 'test' ? latest?.capture?.active_test_file : '';
+    if (!d.files || !d.files.length) {
+      grid.innerHTML = '<div style="color:var(--sub);font-size:12.5px">未找到 test/ 截图，可点击右上角上传</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    d.files.forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'scene-btn' + (activeFile === f.name ? ' active' : '');
+      btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis">${escHtml(f.name)}</span><span class="num" style="color:var(--sub);font-size:11.5px">${f.size_kb} KB</span>`;
+      btn.onclick = () => loadSceneFile(f.name, btn);
+      grid.appendChild(btn);
+    });
+  } catch (e) {}
+}
+
+async function loadSceneFile(name, btn) {
+  btn.disabled = true;
+  toast('正在识别测试截图...');
+  try {
+    const r = await fetch('/api/capture', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({mode: 'test', test_file: name}),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({error: '识别失败'}));
+      toast(e.error || '识别失败', 'err');
+      return;
+    }
+    toast('已载入实景图：' + name, 'ok');
+    loadTestScenes();
+    pollState();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------- Independent Layers, Commentators, Rules & Presets ----------
+let localLogoShape = 'circle';
+let localLogoBackdrop = 'none';
+let commState = { enabled: false, position: 'bottom-right', display_mode: 'avatar_name', label: '解说', items: [] };
+let commHydrated = false;
+let rulePresets = [];
+let activePresetId = '';
+let presetsHydrated = false;
+let brandSaveTimer = null;
+let commSaveTimer = null;
+
+function scheduleBrandingSave() {
+  clearTimeout(brandSaveTimer);
+  brandSaveTimer = setTimeout(() => saveBranding(true), 360);
+}
+
+function scheduleCommSave() {
+  clearTimeout(commSaveTimer);
+  commSaveTimer = setTimeout(() => saveCommentators(true), 360);
+}
+
+function hydrateBranding(s) {
+  const b = s.branding || {};
+  // Sync custom stage names to top toggle buttons live
+  $('btn-h1').textContent = b.hanchan1_label || '第1半庄';
+  $('btn-h2').textContent = b.hanchan2_label || '第2半庄';
+
+  if (!brandingHydrated) {
+    const rulesObj = s.rules || {};
+    $('b-tl').value = b.title_top_left || '';
+    $('b-tr').value = b.title_top_right || '';
+    $('b-fl').value = b.footer_left || '';
+    $('b-fr').value = b.footer_right || '';
+    $('b-live').value = b.live_badge || '';
+    $('b-wait').value = b.waiting_label ?? '等待场况';
+    $('b-h1-lbl').value = b.hanchan1_label || '第1半庄';
+    $('b-h2-lbl').value = b.hanchan2_label || '第2半庄';
+    $('b-lbl-live').value = b.label_live_pt || '本局';
+    $('b-lbl-h1').value = b.label_h1_pt || '半1';
+    $('b-lbl-tot').value = b.label_total_pt || '总分';
+    $('b-rk-suf').value = b.rank_suffix ?? '位';
+    $('b-show-frame').checked = b.show_frame !== false;
+    $('b-show-decor').checked = b.show_decor !== false;
+    $('b-show-logo').checked = b.show_logo !== false;
+    $('b-show-hud').checked = b.show_hud !== false;
+    $('b-show-titles').checked = b.show_titles !== false;
+    $('b-show-footer').checked = b.show_footer !== false;
+    const scrimPct = Math.round(Number(b.frame_scrim || 0) * 100);
+    $('b-scrim').value = scrimPct;
+    $('b-scrim-v').textContent = scrimPct + '%';
+    localLogoShape = b.logo_shape === 'original' ? 'original' : 'circle';
+    localLogoBackdrop = ['none','glow','white_circle'].includes(b.logo_backdrop) ? b.logo_backdrop : 'none';
+    syncLogoShapeBtns();
+    const lsz = Number(b.logo_size || 208);
+    $('b-logo-size').value = lsz;
+    $('b-logo-sz-v').textContent = lsz + 'px';
+    $('b-logo-dx').value = Number(b.logo_dx || 0);
+    $('b-logo-dy').value = Number(b.logo_dy || 0);
+    $('r-origin').value = rulesObj.origin ?? 25000;
+    $('r-adv').value = rulesObj.advancing_count ?? 2;
+    const u = rulesObj.uma || [15, 5, -5, -15];
+    [0,1,2,3].forEach(i => { $('r-u' + i).value = u[i]; });
+    $('cap-keyword').value = s.capture?.window_title || '雀魂';
+    if (s.export) {
+      $('exp-dir').value = s.export.output_dir || '导出';
+    }
+    brandingHydrated = true;
+  }
+  if (s.export?.resolved_dir) {
+    $('exp-resolved').textContent = '当前保存位置：' + s.export.resolved_dir;
+    const focusId = document.activeElement ? document.activeElement.id : '';
+    if (focusId !== 'exp-dir') {
+      $('exp-dir').value = s.export.output_dir || '导出';
+    }
+  }
+
+  if (Array.isArray(s.rule_presets) && s.rule_presets.length) {
+    const focusId = document.activeElement ? document.activeElement.id : '';
+    const editingRule = focusId.startsWith('r-');
+    if (!presetsHydrated || !editingRule) {
+      const nextSig = JSON.stringify([s.active_rule_preset_id, s.rule_presets]);
+      const curSig = JSON.stringify([activePresetId, rulePresets]);
+      if (!presetsHydrated || nextSig !== curSig) {
+        rulePresets = s.rule_presets.map(p => ({...p, uma: [...(p.uma || [15,5,-5,-15])]}));
+        activePresetId = s.active_rule_preset_id || rulePresets[0].id;
+        renderRulePresets();
+      }
+      presetsHydrated = true;
+    }
+  }
+
+  const cm = s.commentators;
+  if (cm) {
+    const focusId = document.activeElement ? document.activeElement.id : '';
+    const editingComm = focusId.startsWith('cm-');
+    if (!commHydrated || !editingComm) {
+      const prevSig = JSON.stringify(commState);
+      commState = {
+        enabled: !!cm.enabled,
+        position: cm.position || 'bottom-right',
+        display_mode: cm.display_mode || 'avatar_name',
+        label: cm.label || '解说',
+        items: (cm.items || []).map(x => ({...x})),
+      };
+      if (!commHydrated || prevSig !== JSON.stringify(commState)) {
+        renderCommentatorEditor();
+      }
+      commHydrated = true;
+    }
+    const activeCnt = (cm.items || []).filter(x => x && String(x.name || '').trim()).length;
+    $('btn-drawer-comm').textContent = (cm.enabled && activeCnt) ? ('解说席 (' + activeCnt + ')') : '解说席';
+  }
+}
+
+function renderRulePresets() {
+  const wrap = $('preset-list');
+  wrap.innerHTML = '';
+  let activeObj = rulePresets.find(p => p.id === activePresetId) || rulePresets[0];
+  if (activeObj) activePresetId = activeObj.id;
+  rulePresets.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-chip' + (p.id === activePresetId ? ' active' : '');
+    btn.textContent = p.name;
+    btn.onclick = () => selectRulePreset(p.id);
+    wrap.appendChild(btn);
+  });
+  if (activeObj) {
+    $('r-preset-name').value = activeObj.name || '';
+  }
+  $('btn-del-preset').disabled = rulePresets.length <= 1;
+}
+
+function selectRulePreset(pid) {
+  const target = rulePresets.find(p => p.id === pid);
+  if (!target) return;
+  activePresetId = target.id;
+  $('r-preset-name').value = target.name;
+  $('r-origin').value = target.origin;
+  $('r-adv').value = target.advancing_count;
+  (target.uma || [15,5,-5,-15]).forEach((v, i) => { $('r-u' + i).value = v; });
+  renderRulePresets();
+  saveBranding(false);
+}
+
+function addRulePreset() {
+  if (rulePresets.length >= 12) { toast('最多支持 12 个规则预设', 'err'); return; }
+  const used = new Set(rulePresets.map(p => p.id));
+  let n = rulePresets.length + 1;
+  while (used.has('preset_' + n)) n++;
+  const newP = {
+    id: 'preset_' + n,
+    name: '自定义规则 ' + n,
+    origin: Number($('r-origin').value) || 25000,
+    uma: [0,1,2,3].map(i => Number($('r-u' + i).value) || 0),
+    advancing_count: Math.max(1, Math.min(3, Number($('r-adv').value) || 2)),
+  };
+  rulePresets.push(newP);
+  activePresetId = newP.id;
+  renderRulePresets();
+  $('r-preset-name').focus();
+  $('r-preset-name').select();
+  saveBranding(false);
+}
+
+function saveActivePreset(silent=false) {
+  const cur = rulePresets.find(p => p.id === activePresetId);
+  if (cur) {
+    cur.name = $('r-preset-name').value.trim() || cur.name;
+    cur.origin = Number($('r-origin').value) || 25000;
+    cur.advancing_count = Math.max(1, Math.min(3, Number($('r-adv').value) || 2));
+    cur.uma = [0,1,2,3].map(i => Number($('r-u' + i).value) || 0);
+    renderRulePresets();
+  }
+  saveBranding(silent);
+}
+
+function deleteActivePreset() {
+  if (rulePresets.length <= 1) return;
+  const idx = rulePresets.findIndex(p => p.id === activePresetId);
+  if (idx >= 0) rulePresets.splice(idx, 1);
+  const next = rulePresets[Math.max(0, idx - 1)];
+  selectRulePreset(next.id);
+}
+
+function syncLogoShapeBtns() {
+  $('logo-shape-circle').classList.toggle('active', localLogoShape === 'circle');
+  $('logo-shape-orig').classList.toggle('active', localLogoShape === 'original');
+  $('logo-bd-none').classList.toggle('active', localLogoBackdrop === 'none');
+  $('logo-bd-glow').classList.toggle('active', localLogoBackdrop === 'glow');
+  $('logo-bd-white').classList.toggle('active', localLogoBackdrop === 'white_circle');
+  $('prev-logo').style.borderRadius = (localLogoShape === 'original' && localLogoBackdrop !== 'white_circle') ? '6px' : '50%';
+  $('prev-logo').style.objectFit = (localLogoShape === 'original' || localLogoBackdrop === 'white_circle') ? 'contain' : 'cover';
+  $('prev-logo').style.background = localLogoBackdrop === 'white_circle' ? '#f8fcff' : '#090e1a';
+  $('prev-logo').style.padding = localLogoBackdrop === 'white_circle' ? '4px' : '0';
+}
+
+function setLogoShape(shape) {
+  localLogoShape = shape === 'original' ? 'original' : 'circle';
+  syncLogoShapeBtns();
+  saveBranding();
+}
+
+function setLogoBackdrop(bd) {
+  localLogoBackdrop = ['none','glow','white_circle'].includes(bd) ? bd : 'none';
+  syncLogoShapeBtns();
+  saveBranding();
+}
+
+function resetLogoTransform() {
+  $('b-logo-size').value = 208;
+  $('b-logo-sz-v').textContent = '208px';
+  $('b-logo-dx').value = 0;
+  $('b-logo-dy').value = 0;
+  saveBranding();
+}
+
+function uploadBackground() {
+  const cutout = $('b-auto-cutout').checked ? '1' : '0';
+  pickUpload('/api/asset/frame?cutout=' + cutout, 'image/*');
+}
+
+function uploadLogo() {
+  const rmbg = $('b-logo-rmbg').checked ? '1' : '0';
+  const enh = $('b-logo-enh').checked ? '1' : '0';
+  pickUpload('/api/asset/logo?shape=' + encodeURIComponent(localLogoShape) + '&remove_bg=' + rmbg + '&enhance=' + enh, 'image/*');
+}
+
+async function saveBranding(silent=false) {
+  clearTimeout(brandSaveTimer);
+  const payload = {
+    branding: {
+      title_top_left: $('b-tl').value.trim(),
+      title_top_right: $('b-tr').value.trim(),
+      footer_left: $('b-fl').value.trim(),
+      footer_right: $('b-fr').value.trim(),
+      live_badge: $('b-live').value.trim(),
+      waiting_label: $('b-wait').value.trim(),
+      hanchan1_label: $('b-h1-lbl').value.trim() || '第1半庄',
+      hanchan2_label: $('b-h2-lbl').value.trim() || '第2半庄',
+      label_live_pt: $('b-lbl-live').value.trim() || '本局',
+      label_h1_pt: $('b-lbl-h1').value.trim() || '半1',
+      label_total_pt: $('b-lbl-tot').value.trim() || '总分',
+      rank_suffix: $('b-rk-suf').value.trim(),
+      show_frame: $('b-show-frame').checked,
+      show_decor: $('b-show-decor').checked,
+      frame_scrim: Math.round(Number($('b-scrim').value || 0)) / 100,
+      show_logo: $('b-show-logo').checked,
+      logo_shape: localLogoShape,
+      logo_backdrop: localLogoBackdrop,
+      logo_size: Number($('b-logo-size').value) || 208,
+      logo_dx: Number($('b-logo-dx').value) || 0,
+      logo_dy: Number($('b-logo-dy').value) || 0,
+      show_hud: $('b-show-hud').checked,
+      show_titles: $('b-show-titles').checked,
+      show_footer: $('b-show-footer').checked,
+    },
+    rules: {
+      origin: Number($('r-origin').value) || 25000,
+      advancing_count: Math.max(1, Math.min(3, Number($('r-adv').value) || 2)),
+      uma: [0,1,2,3].map(i => Number($('r-u' + i).value) || 0),
+    },
+    rule_presets: rulePresets,
+    active_rule_preset_id: activePresetId,
+  };
+  const r = await fetch('/api/branding', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  if (r.ok) {
+    if (!silent) toast('图层、文案与规则已实时同步', 'ok');
+    pollState();
+  } else {
+    toast('更新失败', 'err');
+  }
+}
+
+// ---------- Commentators Drawer Editor ----------
+function renderCommentatorEditor() {
+  $('cm-enabled').checked = !!commState.enabled;
+  $('cm-label').value = commState.label || '解说';
+  $('cm-pos-br').classList.toggle('active', commState.position === 'bottom-right');
+  $('cm-pos-bl').classList.toggle('active', commState.position === 'bottom-left');
+  $('cm-pos-bc').classList.toggle('active', commState.position === 'bottom-center');
+  $('cm-mode-av').classList.toggle('active', commState.display_mode !== 'name_only');
+  $('cm-mode-nm').classList.toggle('active', commState.display_mode === 'name_only');
+  $('cm-add-btn').disabled = (commState.items || []).length >= 5;
+
+  const list = $('cm-list');
+  list.innerHTML = '';
+  if (!commState.items.length) {
+    list.innerHTML = '<div class="hint-note">暂无解说，点击右上角「+ 添加解说」即可新增。</div>';
+    return;
+  }
+  commState.items.forEach((it, idx) => {
+    const row = document.createElement('div');
+    row.className = 'comm-card';
+    const initChar = (it.name || '解').trim().slice(0, 1).toUpperCase() || '解';
+    const avHtml = it.has_avatar
+      ? `<img src="/api/commentator-avatar/${encodeURIComponent(it.id)}?v=${encodeURIComponent(it.avatar_version||'0')}" alt="">`
+      : `<span>${escHtml(initChar)}</span>`;
+    row.innerHTML = `
+      <div class="comm-av-btn" onclick="pickUpload('/api/commentator-avatar/${encodeURIComponent(it.id)}','image/*')" title="点击上传解说头像">
+        ${avHtml}<span class="ov">头像</span>
+      </div>
+      <div class="comm-fields">
+        <div class="comm-fields-top">
+          <input type="text" id="cm-name-${idx}" style="flex:1.4;min-width:0" maxlength="20" placeholder="解说昵称 ${idx+1}" value="${escHtml(it.name||'')}"
+            oninput="commState.items[${idx}].name=this.value;scheduleCommSave()" onchange="saveCommentators()" onkeydown="if(event.key==='Enter')this.blur()">
+          <input type="text" id="cm-role-${idx}" style="flex:0.85;min-width:0" maxlength="10" placeholder="标签(可选)" value="${escHtml(it.role||'')}"
+            oninput="commState.items[${idx}].role=this.value;scheduleCommSave()" onchange="saveCommentators()" onkeydown="if(event.key==='Enter')this.blur()">
+        </div>
+        <div class="inline-row">
+          ${it.has_avatar ? `<button class="xs" onclick="resetAsset('/api/commentator-avatar/${encodeURIComponent(it.id)}/reset','解说头像')">清除头像</button>` : ''}
+          <button class="xs danger" style="margin-left:auto" onclick="removeCommentator(${idx})">删除</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function setCommPos(pos) {
+  commState.position = pos;
+  renderCommentatorEditor();
+  saveCommentators();
+}
+
+function setCommMode(mode) {
+  commState.display_mode = mode;
+  renderCommentatorEditor();
+  saveCommentators();
+}
+
+function addCommentator() {
+  if (commState.items.length >= 5) return;
+  const used = new Set(commState.items.map(x => x.id));
+  let n = commState.items.length + 1;
+  while (used.has('c' + n)) n++;
+  commState.items.push({ id: 'c' + n, name: '', role: '', has_avatar: false, avatar_version: '0' });
+  renderCommentatorEditor();
+  saveCommentators();
+}
+
+function removeCommentator(idx) {
+  commState.items.splice(idx, 1);
+  renderCommentatorEditor();
+  saveCommentators();
+}
+
+async function saveCommentators(silent=false) {
+  clearTimeout(commSaveTimer);
+  commState.enabled = $('cm-enabled').checked;
+  commState.label = $('cm-label').value.trim() || '解说';
+  const payload = {
+    commentators: {
+      enabled: commState.enabled,
+      position: commState.position,
+      display_mode: commState.display_mode,
+      label: commState.label,
+      items: commState.items.map(x => ({ id: x.id, name: String(x.name || '').trim(), role: String(x.role || '').trim() })),
+    },
+  };
+  const r = await fetch('/api/branding', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  if (r.ok) {
+    if (!silent) toast('解说席配置已同步', 'ok');
+    pollState();
+  } else {
+    toast('保存解说席失败', 'err');
+  }
+}
+
+function pickUpload(endpoint, accept) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = accept;
+  inp.onchange = async () => {
+    const f = inp.files[0];
+    if (!f) return;
+    toast('正在上传 ' + f.name + ' ...');
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'X-Filename': encodeURIComponent(f.name)},
+      body: f,
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({error: '上传失败'}));
+      toast(e.error || '上传失败', 'err');
+      return;
+    }
+    toast('上传成功 ✓', 'ok');
+    pollState();
+  };
+  inp.click();
+}
+
+async function resetAsset(endpoint, label) {
+  const r = await fetch(endpoint, {method: 'POST'});
+  if (r.ok) {
+    toast(label + '已恢复默认', 'ok');
+    pollState();
+  }
+}
+
+async function exportToFolder(kind) {
+  const labels = { report: '战报 CSV', config: '配置 JSON', frame: '合成底图 PNG' };
+  toast('正在导出 ' + (labels[kind] || kind) + ' ...');
+  const r = await fetch('/api/export/' + encodeURIComponent(kind), { method: 'POST' });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok) {
+    toast(d.error || '导出失败', 'err');
+    return;
+  }
+  toast('已保存至 ' + d.output_dir + '\\' + d.filename + ' ✓', 'ok');
+  const last = $('exp-last');
+  last.style.display = 'block';
+  last.textContent = '最近已导出：' + d.path;
+}
+
+async function saveExportDir() {
+  const dir = $('exp-dir').value.trim() || '导出';
+  const r = await fetch('/api/branding', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ export: { output_dir: dir } }),
+  });
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({ error: '目录路径无效或无写入权限' }));
+    toast(e.error || '目录设置失败', 'err');
+    return;
+  }
+  toast('导出目录已更新为：' + dir, 'ok');
+  pollState();
+}
+
+async function resetExportDir() {
+  $('exp-dir').value = '导出';
+  await saveExportDir();
+}
+
+async function browseExportDir() {
+  toast('请在弹出的系统窗口中选择文件夹...');
+  const r = await fetch('/api/export/browse-dir', { method: 'POST' });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    toast(d.error || '打开文件夹选择器失败', 'err');
+    return;
+  }
+  if (d.selected) {
+    $('exp-dir').value = d.output_dir;
+    toast('已设置导出目录：' + d.output_dir, 'ok');
+    pollState();
+  }
+}
+
+async function openExportDir() {
+  const r = await fetch('/api/export/open-dir', { method: 'POST' });
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({ error: '无法打开目录' }));
+    toast(e.error || '无法打开目录', 'err');
+  }
+}
+
+function importConfig() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,application/json';
+  inp.onchange = async () => {
+    const f = inp.files[0];
+    if (!f) return;
+    const r = await fetch('/api/config/import', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: await f.text(),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({error: '导入失败'}));
+      toast(e.error || '导入失败', 'err');
+      return;
+    }
+    brandingHydrated = false;
+    commHydrated = false;
+    presetsHydrated = false;
+    toast('已导入配置文件 ✓', 'ok');
+    pollState();
+  };
+  inp.click();
+}
+
+function copyUrl(path, btn) {
+  const url = location.origin + path;
+  const done = () => {
+    toast('已复制：' + url, 'ok');
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = '已复制 ✓';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    }
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+  } else {
+    fallbackCopy(url, done);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  ta.remove();
+  cb();
+}
+
+// ---------- Main State Poll Loop (500ms) ----------
+async function pollState() {
+  try {
+    const r = await fetch('/api/state?ts=' + Date.now(), {cache: 'no-store'});
+    const s = await r.json();
+    latest = s;
+
+    // 1. Signal Pill & Prominent Top Alert Bar
+    const lvl = s.status_level || 'warn';
+    const rt = s.capture_runtime || {};
+    const pill = $('signal-pill');
+    pill.className = 'signal-pill ' + lvl;
+    const latencyStr = rt.tick_ms ? (' · ' + rt.tick_ms + 'ms') : '';
+    const shortWin = rt.window_title ? rt.window_title.slice(0, 12) : (s.capture_source || '');
+    if (lvl === 'ok') {
+      $('signal-txt').textContent = '实时同步 · ' + shortWin + latencyStr;
+    } else if (lvl === 'error') {
+      $('signal-txt').textContent = '采集异常 · 点击修复';
+    } else {
+      $('signal-txt').textContent = (s.message || '等待对局') + (rt.window_title ? ' · ' + shortWin : '');
+    }
+
+    const bar = $('alert-bar');
+    if (lvl === 'error') {
+      bar.className = 'alert-bar show error';
+      $('alert-title').textContent = '实时采集未就绪：' + (s.capture_source || '无法抓取画面');
+      $('alert-sub').textContent = s.message || '请确认 Steam 雀魂窗口已打开且未最小化';
+    } else if (lvl === 'warn' && s.capture?.mode === 'window' && rt.window_title) {
+      bar.className = 'alert-bar show warn';
+      $('alert-title').textContent = '已连接到「' + rt.window_title + '」(' + (rt.frame_size ? rt.frame_size.join('×') : '扫描中') + ')';
+      $('alert-sub').textContent = s.message || '进入麻将牌桌后将自动识别点数与头像；可切到「Steam 原始采集」查看实时抓图';
+    } else {
+      bar.className = 'alert-bar';
+    }
+
+    // 2. Top Hanchan Toggle & HUD
+    const isH2 = s.match?.hanchan === 2;
+    $('btn-h1').classList.toggle('active', !isH2);
+    $('btn-h2').classList.toggle('active', isH2);
+
+    const sit = s.situation || {};
+    const chips = [];
+    if (sit.round_text) {
+      const hb = sit.honba !== null && sit.honba !== undefined ? ' ' + sit.honba + '本场' : '';
+      chips.push(`<span class="hud-chip round">${escHtml(sit.round_text + hb)}</span>`);
+      if (sit.riichi_sticks !== null && sit.riichi_sticks !== undefined) chips.push(`<span class="hud-chip">供托 ${sit.riichi_sticks}</span>`);
+      if (sit.remaining_tiles !== null && sit.remaining_tiles !== undefined) chips.push(`<span class="hud-chip">余 ${sit.remaining_tiles}</span>`);
+    } else {
+      chips.push(`<span class="hud-chip round">等待进入牌桌</span>`);
+    }
+    $('hud-strip').innerHTML = chips.join('');
+
+    // 3. Monitor HUD & Raw Frame
+    $('mon-badge-src').textContent = s.capture_source || '等待采集';
+    $('mon-badge-src').className = 'm-badge num' + (lvl === 'ok' ? ' live' : '');
+    if (rt.frame_size) {
+      $('mon-badge-res').style.display = 'inline-block';
+      $('mon-badge-res').textContent = rt.frame_size[0] + '×' + rt.frame_size[1] + (rt.tick_ms ? ' · ' + rt.tick_ms + 'ms' : '');
+    } else {
+      $('mon-badge-res').style.display = 'none';
+    }
+    refreshRawFrame(s.board_version);
+
+    // 4. Bottom Telemetry & Math Verification KPIs
+    const validScores = s.players.map(p => p.score).filter(v => v !== null && v !== undefined);
+    if (validScores.length === 4) {
+      const sumPts = validScores.reduce((a, b) => a + b, 0);
+      const sticks = (sit.riichi_sticks || 0) * 1000;
+      const totalWithSticks = sumPts + sticks;
+      const expected = (s.rules?.origin || 25000) * 4;
+      const exact = totalWithSticks === expected;
+      $('kpi-sum').textContent = sumPts.toLocaleString('en-US') + (exact ? ' ✓' : '');
+      $('kpi-sum').className = 'kpi-val ' + (exact ? 'ok' : 'warn');
+      $('kpi-sticks').textContent = sticks ? ('供托 +' + sticks) : '';
+      $('kpi-sum-sub').textContent = sticks ? ('含供托总计 ' + totalWithSticks.toLocaleString('en-US')) : (exact ? '四家点棒守恒' : '请核对供托或点数');
+    } else {
+      $('kpi-sum').textContent = '—';
+      $('kpi-sum').className = 'kpi-val';
+      $('kpi-sticks').textContent = '';
+      $('kpi-sum-sub').textContent = '等待四家点数';
+    }
+
+    const rules = s.rules || {};
+    $('kpi-east1').textContent = sit.east1_seat ? SEAT_CN[sit.east1_seat] : '自动推算';
+    $('kpi-rule-sub').textContent = (rules.origin || 25000) + ' · ' + (rules.uma || [15,5,-5,-15]).map(v => (v > 0 ? '+' : '') + v).join('/');
+
+    const h1Vals = s.players.map(p => p.hanchan1_pt).filter(v => v !== null && v !== undefined);
+    const locked = !!s.match?.hanchan1_locked;
+    $('kpi-lock-tag').textContent = locked ? '🔒 已锁定' : '未锁定';
+    if (h1Vals.length === 4) {
+      const h1Sum = Math.round(h1Vals.reduce((a, b) => a + b, 0) * 10) / 10;
+      const zeroOk = Math.abs(h1Sum) < 0.05;
+      $('kpi-h1-sum').textContent = (h1Sum > 0 ? '+' : '') + h1Sum.toFixed(1) + (zeroOk ? ' ✓' : '');
+      $('kpi-h1-sum').className = 'kpi-val ' + (zeroOk ? 'ok' : 'warn');
+      $('kpi-h1-sub').textContent = zeroOk ? '四家半1合计归零' : '半1精算之和不为 0';
+    } else if (h1Vals.length > 0) {
+      $('kpi-h1-sum').textContent = h1Vals.length + '/4 已录';
+      $('kpi-h1-sum').className = 'kpi-val warn';
+      $('kpi-h1-sub').textContent = '请补全其余选手半1';
+    } else {
+      $('kpi-h1-sum').textContent = '—';
+      $('kpi-h1-sum').className = 'kpi-val';
+      $('kpi-h1-sub').textContent = '第2半庄前可一键填入';
+    }
+
+    $('kpi-latency').textContent = rt.tick_ms ? (rt.tick_ms + ' ms') : '—';
+    $('kpi-clock').textContent = fmtClock(s.last_scan);
+    $('kpi-source').textContent = s.capture_source || '等待采集';
+
+    // 5. Capture Mode Buttons + Asset Thumbs
+    const isTest = s.capture?.mode === 'test';
+    $('cap-mode-win').classList.toggle('active', !isTest);
+    $('cap-mode-test').classList.toggle('active', isTest);
+
+    const lv = String(s.branding?.logo_version || 0);
+    if ($('prev-logo').dataset.v !== lv) { $('prev-logo').src = '/asset/logo?v=' + lv; $('prev-logo').dataset.v = lv; }
+    const fv = String(s.branding?.frame_version || 0);
+    if ($('prev-frame').dataset.v !== fv) { $('prev-frame').src = '/asset/frame?v=' + fv; $('prev-frame').dataset.v = fv; }
+    const dv = String(s.branding?.decor_version || 0);
+    if ($('prev-decor').dataset.v !== dv) { $('prev-decor').src = '/asset/decor?v=' + dv; $('prev-decor').dataset.v = dv; }
+
+    $('obs-url-live').textContent = location.origin + '/live';
+    $('obs-url-four').textContent = location.origin + '/overlay-four';
+
+    hydrateBranding(s);
+    renderPlayersFromState(s);
+  } catch (e) {
+    $('signal-pill').className = 'signal-pill error';
+    $('signal-txt').textContent = '无法连接本地服务 (8765)';
+  }
+}
+
+buildPlayerCards();
+const _qs = new URLSearchParams(location.search);
+if (_qs.get('view') === 'raw') setMonitorView('raw');
+if (_qs.get('drawer')) openDrawer(_qs.get('drawer'));
+pollState().then(() => { if (_qs.get('modal') === 'h1-edit') openH1Modal(); });
+setInterval(pollState, 500);
+</script>
+</body>
+</html>

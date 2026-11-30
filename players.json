@@ -1,0 +1,34 @@
+[
+  {
+    "name": "选手1",
+    "auto_name": true,
+    "auto_avatar": true,
+    "seat": "left",
+    "hanchan1_pt": null,
+    "points": ""
+  },
+  {
+    "name": "选手2",
+    "auto_name": true,
+    "auto_avatar": true,
+    "seat": "bottom",
+    "hanchan1_pt": null,
+    "points": ""
+  },
+  {
+    "name": "选手3",
+    "auto_name": true,
+    "auto_avatar": true,
+    "seat": "right",
+    "hanchan1_pt": null,
+    "points": ""
+  },
+  {
+    "name": "选手4",
+    "auto_name": true,
+    "auto_avatar": true,
+    "seat": "top",
+    "hanchan1_pt": null,
+    "points": ""
+  }
+]

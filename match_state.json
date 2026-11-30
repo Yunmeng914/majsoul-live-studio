@@ -1,0 +1,95 @@
+{
+  "hanchan": 1,
+  "hanchan1_locked": false,
+  "stage_label": "赛事淘汰赛",
+  "branding": {
+    "title_top_left": "雀魂赛事 · 淘汰赛直播",
+    "title_top_right": "MAHJONG / LIVE",
+    "live_badge": "LIVE",
+    "footer_left": "雀魂赛事直播导播台 · 本地自动抓分",
+    "footer_right": "2026 / MAHJONG LIVE",
+    "hanchan1_label": "第1半庄",
+    "hanchan2_label": "第2半庄",
+    "waiting_label": "等待场况",
+    "label_live_pt": "本局",
+    "label_h1_pt": "半1",
+    "label_total_pt": "总分",
+    "rank_suffix": "位",
+    "show_frame": true,
+    "show_decor": true,
+    "frame_scrim": 0.0,
+    "show_logo": true,
+    "logo_shape": "circle",
+    "logo_backdrop": "none",
+    "logo_size": 208,
+    "logo_dx": 0,
+    "logo_dy": 0,
+    "show_titles": true,
+    "show_hud": true,
+    "show_footer": true
+  },
+  "commentators": {
+    "enabled": false,
+    "position": "bottom-right",
+    "display_mode": "avatar_name",
+    "label": "解说",
+    "items": [
+      {
+        "id": "c1",
+        "name": "",
+        "role": ""
+      },
+      {
+        "id": "c2",
+        "name": "",
+        "role": ""
+      }
+    ]
+  },
+  "rules": {
+    "origin": 25000,
+    "uma": [
+      15.0,
+      5.0,
+      -5.0,
+      -15.0
+    ],
+    "advancing_count": 2
+  },
+  "rule_presets": [
+    {
+      "id": "preset_1",
+      "name": "标准25000(5-15)",
+      "origin": 25000,
+      "uma": [
+        15.0,
+        5.0,
+        -5.0,
+        -15.0
+      ],
+      "advancing_count": 2
+    },
+    {
+      "id": "preset_2",
+      "name": "M-League",
+      "origin": 30000,
+      "uma": [
+        30.0,
+        10.0,
+        -10.0,
+        -30.0
+      ],
+      "advancing_count": 2
+    }
+  ],
+  "active_rule_preset_id": "preset_1",
+  "capture": {
+    "mode": "window",
+    "window_title": "雀魂",
+    "selected_hwnd": null,
+    "active_test_file": ""
+  },
+  "export": {
+    "output_dir": "导出"
+  }
+}

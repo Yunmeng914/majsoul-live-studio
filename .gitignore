@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Windows 便携运行时（大文件通过 Releases 分发）
+runtime/
+score_ocr_vendor/
+
+# 本地自定义上传与导出产物
+素材/01_背景底图/当前_自定义背景.png
+素材/02_边框装饰层/当前_自定义边框.png
+素材/03_左上角图标/当前_自定义图标.png
+素材/04_选手头像/*.png
+素材/05_解说头像/*.png
+导出/*.csv
+导出/*.json
+导出/*.png
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
