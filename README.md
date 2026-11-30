@@ -1,5 +1,7 @@
 # 雀魂赛事直播导播台
 
+> **Windows 绿色便携版（推荐，免装环境，解压即用）：** [点此直接下载 majsoul-live-studio-win64-portable.zip](https://github.com/Yunmeng914/majsoul-live-studio/releases/latest/download/majsoul-live-studio-win64-portable.zip) ｜ [前往 Releases 页面](https://github.com/Yunmeng914/majsoul-live-studio/releases/latest)
+
 ## 一、项目基本说明
 
 这是一个在本地运行的**雀魂麻将赛事直播辅助工具**，提供网页导播台与 `1920×1080` 直播叠加画面，主要功能包括：
@@ -33,7 +35,7 @@
 > - **看文件夹内容**：解压后目录内**包含 `runtime` 和 `score_ocr_vendor` 文件夹**的是**绿色便携版**，没有这两个文件夹的是**源码版**（双击启动时黑框第一行也会自动提示当前版本）。
 
 #### 方式 A：绿色便携版（推荐，免装环境）
-- 前往 Releases 下载 `majsoul-live-studio-win64-portable.zip`，解压后直接双击 `启动自动比分.cmd` 即可。
+- 直接点击下载：[majsoul-live-studio-win64-portable.zip](https://github.com/Yunmeng914/majsoul-live-studio/releases/latest/download/majsoul-live-studio-win64-portable.zip)（也可在右侧 [Releases](https://github.com/Yunmeng914/majsoul-live-studio/releases/latest) 获取），解压后双击 `启动自动比分.cmd` 即可。
 - 便携版已内置 Python 运行环境、全部依赖包和离线 OCR 模型，无需额外配置，断网也能直接使用。
 
 #### 方式 B：源码版运行（调用本机系统 Python）
