@@ -121,11 +121,11 @@ DEFAULT_AVATAR_REGIONS = {
 }
 
 DEFAULT_BRANDING = {
-    "title_top_left": "雀魂赛事 · 淘汰赛直播",
-    "title_top_right": "MAHJONG / LIVE",
+    "title_top_left": "",
+    "title_top_right": "",
     "live_badge": "LIVE",
-    "footer_left": "雀魂赛事直播导播台 · 本地自动抓分",
-    "footer_right": "2026 / MAHJONG LIVE",
+    "footer_left": "",
+    "footer_right": "",
     "hanchan1_label": "第1半庄",
     "hanchan2_label": "第2半庄",
     "waiting_label": "等待场况",
@@ -1463,7 +1463,7 @@ def normalize_match_state(raw: dict | None) -> dict:
     return {
         "hanchan": hanchan,
         "hanchan1_locked": bool(raw.get("hanchan1_locked", False)),
-        "stage_label": str(raw.get("stage_label", "赛事淘汰赛"))[:24],
+        "stage_label": str(raw.get("stage_label", ""))[:24],
         "branding": branding,
         "commentators": commentators,
         "rules": {"origin": origin, "uma": uma, "advancing_count": adv},

@@ -635,12 +635,12 @@ input:disabled{opacity:.52;cursor:not-allowed;background:#0a101d}
         <label class="switch-row" style="padding:6px 9px;font-size:12.5px"><span>顶部赛事标题与 LIVE 徽章</span><input type="checkbox" id="b-show-titles" onchange="saveBranding()"></label>
         <label class="switch-row" style="padding:6px 9px;font-size:12.5px"><span>底部左右角标文案</span><input type="checkbox" id="b-show-footer" onchange="saveBranding()"></label>
         <div class="row2">
-          <div class="field"><label>左上主标题</label><input type="text" id="b-tl" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
-          <div class="field"><label>右上角标</label><input type="text" id="b-tr" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>左上主标题（默认留白）</label><input type="text" id="b-tl" placeholder="留空不显示，按需填写赛事名称" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>右上角标（默认留白）</label><input type="text" id="b-tr" placeholder="留空不显示，如赛程标签" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
         </div>
         <div class="row2">
-          <div class="field"><label>左下角标</label><input type="text" id="b-fl" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
-          <div class="field"><label>右下角标</label><input type="text" id="b-fr" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>左下角标（默认留白）</label><input type="text" id="b-fl" placeholder="留空不显示，如主办方信息" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
+          <div class="field"><label>右下角标（默认留白）</label><input type="text" id="b-fr" placeholder="留空不显示，如年份或场次" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
         </div>
         <div class="row2">
           <div class="field"><label>状态徽章（留空隐藏）</label><input type="text" id="b-live" oninput="scheduleBrandingSave()" onkeydown="if(event.key==='Enter')saveBranding()"></div>
