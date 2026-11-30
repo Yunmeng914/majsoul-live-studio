@@ -7,7 +7,7 @@ import json
 import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent
 ASSETS_DIR = ROOT / "素材"
@@ -224,9 +224,11 @@ def default_logo_image() -> Image.Image:
         x0 = (source.width - side) // 2
         y0 = (source.height - side) // 2
         badge = source.crop((x0, y0, x0 + side, y0 + side))
+    existing_alpha = badge.getchannel("A")
     mask = Image.new("L", badge.size, 0)
     ImageDraw.Draw(mask).ellipse((2, 2, badge.width - 3, badge.height - 3), fill=255)
-    badge.putalpha(mask.filter(ImageFilter.GaussianBlur(0.7)))
+    soft_mask = mask.filter(ImageFilter.GaussianBlur(0.7))
+    badge.putalpha(ImageChops.darker(existing_alpha, soft_mask))
     return badge.resize((512, 512), Image.Resampling.LANCZOS)
 
 
